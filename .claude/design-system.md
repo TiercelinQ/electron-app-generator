@@ -11,6 +11,7 @@
 
 | Version | Date       | Main change |
 | ------- | ---------- | ----------- |
+| v2.1    | 2026-11-28 | **AA floor** on the derived tokens (§2): same token set, default palette values unchanged; the §12 check covers more pairs |
 | v2.1    | 2026-10-25 | **surface ladder** N0-N3 (canvas / chrome / panel / floating) with wider fill steps · new token `--bg-panel` · neutral hex recomputed (`--bg`, `--bg-subtle`, `--bg-muted`, `--bg-elevated`, `--border`, `--border-subtle`, `--border-strong`, `--text-subtle`) · **accent AA darkening**: `--primary-600` is darkened until white text, text on `--bg` and text on `--primary-50` reach 4.5:1 (default `#4682B4` → `#3D729E`); `--primary-700/800` re-derived from it · new token `--danger-fill` · topbar and menu bar on `--bg-subtle`, modal on `--bg-elevated` · control edge (field, Secondary button) = `--border-strong` · neutral hover step transparent → `--border-strong` · selected items carry a 2px `--primary` bar (no color-only state) · pagination label and tree chevrons `--text-subtle` · font sizes in `rem` · new size tokens (`--toast-width`, `--modal-min-width`, `--sidebar-width`, `--master-width`, `--menubar-height`, `--menu-min-width`) · `--duration-*` tokens added next to `--transition-*` · accessibility behaviors (focus floor, forced colors, universal reduced motion, `color-scheme`) |
 | v2.0    | 2026-07-16 | modernization: `--radius` 0 → **5px** · typography → **system-ui** stack · **accent-tinted neutrals** (all neutral roles derived from the accent hue; explicit palette roles still win) · **semantic colors derived per project** (fixed hue anchors, harmonized ±6° toward the accent; info = accent) · hover on neutral elements = **border strengthening** (replaces `--bg-muted` fill) · new easing `--ease-out` (decelerate) 160/240ms · **signature gesture**: sliding underline (tabs / horizontal nav) · icons Font Awesome → **Lucide** (stroke 1.75px); `--icon-*` now consume semantic/primary tokens · floating layers marked by `--border-strong` (shadows still forbidden) |
 | v1.6    | 2026-06-27 | default accent → **Steel Blue** `#4682B4` (chromatic in both themes, derived like the named palettes) · dark **surfaces** stay neutral grey · `--text-on-primary` stays a single white value · Teal kept as a named palette |
@@ -114,13 +115,23 @@ flowchart LR
 | Text                 | optional  | `--text`        | `--text-subtle` (mix text→bg ~45 %), `--text-muted` (mix text→bg ~62 %) |
 | Details              | optional  | `--border`      | `--border-subtle` (mix border→bg ~50 %), `--border-strong` (mix border→text ~12 %) |
 
-### Derivation rules (computed by Claude in Phase 1, written as literal hex in `tokens.css`)
+### Derivation rules (computed in Phase 1 by `scripts/derive-palette.mjs`, written as literal hex in `tokens.css`)
 
-**Accent stops** (same H/S as the accent, lightness varies): `--primary-50` L≈95 %, `--primary-400` L≈70 %, `--primary-900` L≈25 %.
+**Accent stops** (same H/S as the accent, lightness varies): `--primary-50` L≈95 %, `--primary-400` L≈70 %, `--primary-900` L≈25 % (the last two are starting values of the AA floor below).
 
 **AA darkening (new in v2.1).** `--primary-600` is the accent, darkened in steps of 1 % lightness until three pairs all reach 4.5:1: white on it, it on `--bg`, and it on `--primary-50`. An accent that already passes keeps its value. `--primary-700` is `--primary-600` minus 3 % L and `--primary-800` minus 6 % L, so hover and pressed stay visible and never lose contrast. `--text-on-primary` is `#FFFFFF`: after the darkening, white always passes.
 
 Usage tokens: `--primary` = `--primary-600` (light) / `--primary-400` (dark); `--primary-bg` = `--primary-50` (light) / `--primary-900` (dark).
+
+**AA floor.** The AA darkening applies to other derived tokens too: a token that fails moves by steps of 1 % lightness, away from what it is read against, until all its pairs pass; a token that passes keeps its value. Values chosen by the user (`--bg`, `--bg-subtle`, `--text`, `--border`) never move: a pair they make impossible is reported by the §12 check. The tinted targets and the override mixes below are starting values.
+
+| Token | Moves | Pairs to satisfy |
+| ----- | ----- | ---------------- |
+| `--primary-600` | darker | the AA darkening above, plus 4.5:1 on light `--bg-subtle` |
+| `--text-subtle` (each theme) | away from `--bg` | 4.5:1 on `--bg`, `--bg-subtle`, `--bg-elevated`, `--bg-muted`, the success / warning / danger `--*-50`, and light `--primary-50` |
+| `--border-strong` (each theme) | away from `--bg` | 3:1 on the same four surfaces |
+| `--primary-400` | lighter | 4.5:1 on dark `--bg` and `--bg-subtle` |
+| `--primary-900` | darker | 4.5:1 with `--primary-400`, dark `--text-subtle` and dark `--text` |
 
 **Tinted neutrals.** Let **H** be the accent hue. Every neutral token is `hsl(H, S, L)` with the fixed S/L targets below. The tint is atmospheric, never saturated: S stays ≤ 33 % in light, ≤ 24 % in dark. When an optional palette role is provided, its explicit value replaces the tinted target for that token, and its supporting tokens derive from it by the mix rules of the role table above.
 
@@ -659,7 +670,7 @@ Target: **WCAG 2.1 level AA**. The audit that produced v2.1 also checked the com
 | `--text-muted` on `--bg` | 2.54 | 3.40 | exempt: disabled or decorative only |
 | `--border` on `--bg` | 1.41 | 1.85 | decorative separator only, never the sole edge of a control |
 
-> Ratios are computed from the hex values above. An axe-core `color-contrast` run on the reference components reports 0 violations in both themes. For any other palette, Phase 1 runs the AA check on: `--text`/`--bg`, `--text-subtle`/`--bg`, `--primary`/`--bg`, `--text-on-primary`/`--primary-600`, each `--*-600` on `--bg` and on its `--*-50`; it reports failures without blocking.
+> Ratios are computed from the hex values above. An axe-core `color-contrast` run on the reference components reports 0 violations in both themes. For any other palette, Phase 1 runs the AA check (`scripts/derive-palette.mjs`) on: `--text` on `--bg` and `--primary-bg`; `--text-subtle` on the four surfaces, `--primary-bg` and the status `--*-50`; `--border-strong` on the four surfaces; `--primary` on `--bg`, `--bg-subtle` and `--primary-bg`; `--text-on-primary` on `--primary-600/700/800`; `--text-on-danger` on `--danger-fill`; each `--*-600` on `--bg` and on its `--*-50`. It reports failures without blocking.
 
 ---
 
