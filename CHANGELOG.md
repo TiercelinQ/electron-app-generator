@@ -4,6 +4,18 @@ All notable changes to this generator are documented in this file.
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 (This is the changelog of the **generator** itself, distinct from the `docs/release/CHANGELOG.md` of each generated app.)
 
+## [2.1.0] - 2026-11-28
+### Added
+- `.claude/scripts/derive-palette.mjs`: derives the accent stops, tinted neutrals and semantic colors from one accent and runs the WCAG AA check. Called by `electron-p1-scoping` and `electron-migrate-design`. Tested against the reference tables of `design-system.md`, not on a generated project.
+- `electron-p1-scoping` gains an explicit validation step before chaining to Phase 2, and handles an invalid hex, a missing parent folder, an existing `01-scoping.md` and out-of-stack libraries.
+
+### Changed
+- `electron-p1-scoping` reads the palette options from the catalog of `design-system.md` section 2 instead of listing the names.
+- `rules/css.md` points to `design-system.md` section 2 instead of restating the derivation.
+
+### Fixed
+- Derived palettes could fall under the `design-system.md` section 12 thresholds without being reported (dark selection surface, secondary text and control edge on green hues, override mixes). Section 2 now states an AA floor for the derived tokens, and the contrast check covers the section 12 pairs. The default palette is unchanged.
+
 ## [2.0.0] - 2026-11-22
 ### Added
 - `.claude/scripts/` with four dependency-free Node scripts: `bump-release.mjs` (`/electron-release` steps 1 to 4), `run-verification.mjs` (`/electron-run-tests`), `static-checks.mjs` (`verification.md` section B by pattern search) and `search-sf-catalog.mjs` (lookup in `sf-cli-reference/`). Tested on fixtures only, not on a generated project. The commands that could call them are unchanged.
