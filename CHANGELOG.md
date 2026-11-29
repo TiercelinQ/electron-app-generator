@@ -4,6 +4,22 @@ All notable changes to this generator are documented in this file.
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 (This is the changelog of the **generator** itself, distinct from the `docs/release/CHANGELOG.md` of each generated app.)
 
+## [2.2.0] - 2026-11-29
+### Added
+- `electron-p2-featuring` checks the v1.0 features against the Phase 1 choices: a library outside the stack or the Salesforce integration can be validated there and is recorded in `01-scoping.md`.
+- `electron-p3-surfaces` asks which navigation goes with a menu bar or a master-detail, and validates a component library missing from `01-scoping.md`.
+
+### Changed
+- `electron-p2-featuring` merges prioritization and v1.0 perimeter into one confirmation, and asks every validation with `AskUserQuestion`.
+- The requirements sheet template is delimited, carries the technical identifier and reads the runtime from the `## STACK` table.
+- `electron-p3-surfaces` offers `Both` for the secondary panel, separates form location from action placement, puts the layout defaults first, lists the detail answers and shortcuts in the synthesis, and asks its validation with `AskUserQuestion`.
+- The splash icon is a `.ico` file only (`electron-p3-surfaces`, `rules/splash.md`).
+
+### Fixed
+- `electron-p2-featuring` did not handle a missing `01-scoping.md` or an existing `02-featuring.md`.
+- The application identifier was only cleared of spaces; accents and punctuation could reach file names.
+- `electron-p3-surfaces` did not read `01-scoping.md`, went past the `AskUserQuestion` limits, could skip the modal questions and overwrote `03-surfaces.md` without asking.
+
 ## [2.1.0] - 2026-11-28
 ### Added
 - `.claude/scripts/derive-palette.mjs`: derives the accent stops, tinted neutrals and semantic colors from one accent and runs the WCAG AA check. Called by `electron-p1-scoping` and `electron-migrate-design`. Tested against the reference tables of `design-system.md`, not on a generated project.
