@@ -7,7 +7,7 @@ The splash follows the design system (flat, palette, dark mode) exactly like the
 ## Icon source
 
 - The splash reuses the **application icon** captured in Phase 1 (`resources/icon.ico`).
-- If no icon was defined in Phase 1 and the splash is enabled, Phase 3 offers an **optional icon path** (free-form). A provided image is saved as `resources/icon.ico` and becomes the app icon everywhere (window/taskbar via `BrowserWindow` `icon`, packaging via `electron-builder.yml`) — not a splash-only asset.
+- If no icon was defined in Phase 1 and the splash is enabled, Phase 3 offers an **optional `.ico` path** (free-form). A provided file is saved as `resources/icon.ico` and becomes the app icon everywhere (window/taskbar via `BrowserWindow` `icon`, packaging via `electron-builder.yml`) — not a splash-only asset.
 - No icon at all → the splash shows the application name only. Never a placeholder image.
 
 ## Files
