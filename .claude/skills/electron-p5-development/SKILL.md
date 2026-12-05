@@ -1,6 +1,6 @@
 ---
 name: electron-p5-development
-description: Phase 5 of the Electron app generation cycle — development and batch delivery, files written directly to disk, executable verification, final README.
+description: Phase 5 of the Electron app generation cycle. Batch development written directly to disk, executable verification, then the delivery files (README, generated CLAUDE.md, changelog seed, .claude/settings.json, S0 baseline session). Invoke once the Phase 4 contract is validated.
 model: sonnet
 effort: medium
 ---
@@ -23,9 +23,15 @@ The full project source on disk + `README.md` + verified build.
 
 **Phase banner (show first)** — before anything else, output the phase banner as plain Markdown in the user's language, **never inside a code block or fenced block**. Three blocks, each on its own line: (1) H2 heading: Phase 5/5 — Development; (2) progress line: Scoping ✓ · Features ✓ · Surfaces ✓ · Architecture ✓ · ▶ Development; (3) intent in italics: Deliver the app in batches. See `## PIPELINE` in `CLAUDE.md`.
 
+## Entry check
+
+- Project root: the one chosen at the start of the flow (via `/electron-app` or `/electron-p1-scoping`). If it was not set in this flow, ask for it once, as plain text: `Destination folder for the files? (e.g. C:\projects\MyApp)`.
+- If any of `docs/specs/01-scoping.md`, `02-featuring.md`, `03-surfaces.md` or `04-architect.md` is missing, stop: name the missing file and the phase that writes it (`/electron-p1-scoping` to `/electron-p4-architect`), point to `/electron-show-state`, and never rebuild a spec from memory.
+- The locked options (DB, Salesforce CLI, splash screen, tests, packaging, i18n) come from section `## 5.` of `04-architect.md`. The batch total is the calibration frozen in `02-featuring.md` (`## CALIBRATION` in `CLAUDE.md`).
+
 ## Code rules
 
-At start, read and fully apply: `@rules/mvc.md` · `@rules/css.md` · `@rules/errors.md` · `@rules/config.md` · `@rules/security.md` · `@rules/logging.md` · `@rules/db.md` (if DB) · `@rules/sf-cli.md` (if Salesforce CLI) · `@rules/splash.md` (if splash screen enabled in Phase 3) · `@rules/tests.md` (if tests) · `@rules/versioning.md` · `@rules/readme.md` · `@rules/verification.md` (not auto-imported). **Read `design-system.md` and `layout.md`** (no longer auto-imported) only before the batch that produces UI (views, then styles), by the sections that batch needs (§2, §5, §8, §12), not at start. Skip them for batches without UI. Read `docs/specs/04-architect.md` — it is the locked contract this build follows.
+At start, read and fully apply: `@rules/mvc.md` · `@rules/css.md` · `@rules/errors.md` · `@rules/config.md` · `@rules/security.md` · `@rules/logging.md` · `@rules/db.md` (if DB) · `@rules/sf-cli.md` (if Salesforce CLI) · `@rules/splash.md` (if splash screen enabled in Phase 3) · `@rules/tests.md` (if tests) · `@rules/versioning.md` · `@rules/readme.md` · `@rules/verification.md` (not auto-imported). **Read `design-system.md` and `layout.md`** (no longer auto-imported) only before the batch that produces UI (views, then styles), not at start: `design-system.md` §2, §5, §8, §10, §12 and `layout.md` §5, §6, §8, §12; another section only if that batch needs it. Skip them for batches without UI. Read `docs/specs/04-architect.md` — it is the locked contract this build follows.
 
 Critical reminders:
 
@@ -38,7 +44,7 @@ Critical reminders:
 
 ## Anti-patterns — what NOT to do
 
-- **Do not** deviate from `docs/specs/04-architect.md` silently — any structural change triggers the deviation protocol (stop, declare, validate) from `@rules/mvc.md`.
+- **Do not** deviate from `docs/specs/04-architect.md` silently. Any structural change (merge, split, rename, addition or removal of a file, IPC channel, or library) follows the contract deviation protocol: stop, declare it with its justification, resume only after explicit validation. Each validated deviation goes into the `Deviations` list of the generated `CLAUDE.md`.
 - **Do not** weaken Electron security to make something work (`@rules/security.md`) — locked `webPreferences`, validated IPC inputs, strict CSP.
 - **Do not** expose raw `ipcRenderer` in the preload, hardcode an IPC channel, or put business logic in a controller/view.
 - **Do not** leave a `// TODO`, an empty body, or a placeholder. Each batch is complete and self-contained.
@@ -47,7 +53,7 @@ Critical reminders:
 
 ## Delivery
 
-- Write to the project root chosen at the start of the flow (via `/electron-app` or `/electron-p1-scoping`); if it was not set in this flow, ask for it once: `Destination folder for the files? (e.g. C:\projects\MyApp)`.
+- Write to the project root set in the Entry check.
 - Create the folders and write the files **directly to disk** — no manual action required.
 - Announcement (in the user's language): `Batch N/[total] — [content]`
 - Automatic chaining between batches without confirmation.
@@ -56,24 +62,19 @@ Critical reminders:
 
 ## Verification
 
-Apply `@rules/verification.md` — both the executable commands (§A, blocking when the env is available) and the static integrity checks (§B). Silent — reported only on a discrepancy. Cross-file checks run on the last batch.
+Apply `@rules/verification.md` silently, reporting only a discrepancy:
+
+- §B static integrity after every batch; the cross-file checks on the last batch.
+- §A executable commands (blocking when the env is available) once the last code batch has delivered `package.json`, then again after the tests batch if any. Not before: the commands need the dependency manifest.
 
 ## Last batch — mandatory extra deliverables
 
 - **`src/main/index.ts`** with the strict init order: `setupLogging()` (first — `@rules/logging.md`) → global `process.on("uncaughtException")` handler → `app.whenReady()` → `runMigrations()` (if DB, before any window) → frameless splash window shown (if splash enabled) → main `BrowserWindow` created with `show: false`, `center: true` (centered on the primary display at launch; a saved position from the persisted-position preference, when enabled, takes precedence over centering) and locked `webPreferences` → `registerAllControllers()` → renderer loaded → on `ready-to-show`: dismiss the splash after `SPLASH_MIN_DURATION_MS`, then `mainWindow.show()`. See `@rules/splash.md` and `@rules/security.md`.
 - `scripts/ensure-electron.cjs` written at the project root (see `@rules/config.md §Postinstall`).
+- **Application icon**: if a `.ico` path is recorded in `01-scoping.md` (or was given in Phase 3 for the splash), copy it to `resources/icon.ico` with a shell copy (`Copy-Item -LiteralPath <path> -Destination resources/icon.ico`), never with `Write` (binary file). If the file is not found, say so and keep the default icon (noted in the README).
 - If packaging enabled (Phase 1): commented `electron-builder.yml` + `npm run dist` instructions (see `@rules/config.md`).
-- Install and run instructions:
-  ```
-  npm install
-  npm run dev        # development
-  npm run typecheck  # TypeScript verification
-  npm run lint       # ESLint
-  npm run build      # build without packaging
-  npm run dist       # Windows packaging (if enabled in Phase 1)
-  ```
-  (+ `npx electron-builder install-app-deps` note if better-sqlite3.)
-- **`.gitignore`** written at the project root — template in `@rules/config.md §.gitignore`. Keeps `node_modules/`, the anchored build outputs (`/dist/`, `/out/`, `/release/`), `.env`, `tasks/`, `.claude/settings.local.json` + `.claude/agent-memory/`, and the private `docs/specs/` out of the repo, while **never** ignoring `docs/release/CHANGELOG.md`, `.claude/settings.json`, the generated `CLAUDE.md`, `test/`, or `scripts/`.
+- Install and run instructions in the README installation section (`@rules/readme.md`): `npm install`, `npm run dev`, `typecheck`, `lint`, `build`, `dist` (if packaging enabled in Phase 1), plus the `npx electron-builder install-app-deps` note if better-sqlite3.
+- **`.gitignore`** written at the project root from the template in `@rules/config.md §.gitignore` (single source; checked by `@rules/verification.md` §B.16).
 - **`docs/release/CHANGELOG.md`** written at the project root (create `docs/release/`), seeded per `@rules/versioning.md` — **in English**, Keep a Changelog shape: the preamble, an empty `## [Unreleased]`, and the initial `## [1.0.0] - <YYYY-MM-DD>` block with `### Added` / `- Initial release.`. The `1.0.0` matches the app version in `package.json` / `APP_VERSION`. Later releases are cut with `/electron-release`.
 - `README.md` written automatically at the project root, in English (`@rules/readme.md`): objective, stack, tree, IPC channels, conventions, installation.
 - **`CLAUDE.md`** written at the generated project root (in the user's language), recording the app's identity for future sessions:
@@ -83,7 +84,7 @@ Apply `@rules/verification.md` — both the executable commands (§A, blocking w
 
   ## Origin
 
-  Framework: electron v2.3.0
+  Framework: electron v[framework version]
 
   ## Business context
 
@@ -101,60 +102,11 @@ Apply `@rules/verification.md` — both the executable commands (§A, blocking w
   - Publish a version: `/electron-release` (turns the accumulated `[Unreleased]` changelog into a dated version and raises the version number)
   ```
 
-  `[nom-app]` = `productName` / app name. The version here is the **framework** version declared at the top of the framework `CLAUDE.md` (currently 2.2.0) — not the app's own version (which starts at 1.0.0 in `package.json` / `docs/release/CHANGELOG.md`). Replace the `Deviations` list with every deviation validated via the Phase 4/5 deviation protocol (`- [deviation] — reason: [justification]`); if none, keep `- None`.
+  `[nom-app]` = `productName` / app name. `[framework version]` = the `Framework version:` value at the top of the generator's `CLAUDE.md`, not the app's own version (which starts at 1.0.0 in `package.json` / `docs/release/CHANGELOG.md`). Replace the `Deviations` list with every deviation validated via the Phase 4/5 deviation protocol (`- [deviation] — reason: [justification]`); if none, keep `- None`.
 
-- **`.claude/settings.json`** written at the generated project root so the app stays self-enforced in later maintenance sessions:
+- **`.claude/settings.json`** written at the generated project root so the app stays self-enforced in later maintenance sessions. Run `node "${CLAUDE_SKILL_DIR}/../../scripts/write-delivery-files.mjs" <project-root>`, adding `--sf` if the Salesforce CLI integration is on (it adds `"Bash(sf:*)"`, so maintenance sessions can verify flags with `sf <cmd> --help`). Template: `.claude/templates/delivery/settings.delivered.json`, whose `Stop` hook runs `npm run lint`, the fast static check at the end of each turn. Note in the README that the user can tune or remove the hook. If Node cannot run the script, say so, copy the template by hand (shell copy) and add `"Bash(sf:*)"` if needed.
 
-  ```json
-  {
-    "permissions": {
-      "allow": [
-        "Bash(npm:*)",
-        "Bash(npx:*)",
-        "Bash(node:*)",
-        "Read",
-        "Write",
-        "Edit"
-      ],
-      "deny": [
-        "Read(**/.env)",
-        "Read(**/.env.*)",
-        "Read(**/secrets/**)",
-        "Write(**/.env)",
-        "Write(**/.env.*)",
-        "Write(**/secrets/**)",
-        "Edit(**/.env)",
-        "Edit(**/.env.*)",
-        "Edit(**/secrets/**)",
-        "Write(**/node_modules/**)",
-        "Write(**/out/**)",
-        "Write(release/**)",
-        "Write(**/dist/**)"
-      ]
-    },
-    "hooks": {
-      "Stop": [{ "hooks": [{ "type": "command", "command": "npm run lint" }] }]
-    }
-  }
-  ```
-
-  The `Stop` hook runs the fast static check at the end of each turn. Note in the README that the user can tune or remove it. **To skip it on doc-only turns** (make it conditional), replace the command with a tiny guard shipped as `scripts/stop-lint.cjs` and point the hook at `node scripts/stop-lint.cjs` (a bare inline `node -e`/shell guard is not portable across cmd/PowerShell/bash — use the script). The guard: `git status --porcelain`, run `npm run lint` **only** when a `.ts`/`.tsx` path is present, and **degrade to always-lint** if git is unavailable (no repo / error):
-
-  ```js
-  // scripts/stop-lint.cjs — Stop-hook guard: lint only when a TS source file has uncommitted changes.
-  const { execSync } = require("node:child_process");
-  let changed = true;
-  try {
-    changed = /\.tsx?(\s|$)/m.test(
-      execSync("git status --porcelain", { encoding: "utf8" }),
-    );
-  } catch {
-    /* no git → lint */
-  }
-  if (changed) execSync("npm run lint", { stdio: "inherit" });
-  ```
-
-  **If the Salesforce CLI integration is on**, add `"Bash(sf:*)"` to the `allow` list (so maintenance sessions can verify flags with `sf <cmd> --help`).
+  **Doc-only turns (optional, on request)**: `--stop-guard` also writes `scripts/stop-lint.cjs` and points the hook at `node scripts/stop-lint.cjs`. The guard lints only when `git status --porcelain` lists a `.ts`/`.tsx` path, and always lints when git is unavailable.
 
   **Deny anchoring (deliberate):** no deny pattern may ever match `docs/release/CHANGELOG.md` (written at delivery and by the maintenance/release skills). A build-output deny whose folder name could collide with it (e.g. `release/`) is **anchored to the project root** — `Write(release/**)`, never the unanchored `Write(**/release/**)`. Keep this anchoring when adding deny patterns.
 
@@ -163,7 +115,7 @@ Apply `@rules/verification.md` — both the executable commands (§A, blocking w
 
 ## Splash screen — only if enabled in Phase 3
 
-No dedicated batch. Deliver, per `@rules/splash.md`: `SPLASH_MIN_DURATION_MS` in `src/shared/config.ts` (Batch 1), the splash assets `src/renderer/splash.html` + `src/renderer/src/styles/splash.css` + `src/renderer/src/splash.ts` and the second `rollupOptions.input` entry in `electron.vite.config.ts` (styles/entry batch — last non-test batch), and the splash orchestration in `src/main/index.ts` (main window `show: false` until `ready-to-show`, frameless splash window with locked `webPreferences`, no preload/IPC). If a splash icon path was provided in Phase 3, save it as `resources/icon.ico`. It counts toward the size, not a separate batch.
+No dedicated batch. Deliver, per `@rules/splash.md`: `SPLASH_MIN_DURATION_MS` in `src/shared/config.ts` (Batch 1), the splash assets `src/renderer/splash.html` + `src/renderer/src/styles/splash.css` + `src/renderer/src/splash.ts` and the second `rollupOptions.input` entry in `electron.vite.config.ts` (styles/entry batch — last non-test batch), and the splash orchestration in `src/main/index.ts` (main window `show: false` until `ready-to-show`, frameless splash window with locked `webPreferences`, no preload/IPC). The splash icon is the application icon (see **Application icon** in the last batch). It counts toward the size, not a separate batch.
 
 ## Seed script — only if DB ≠ none (Phase 1)
 
@@ -203,5 +155,5 @@ The summary points to the documents; it does not restate them.
 
 ## Post-delivery adjustments
 
-Isolated fix on the affected file + direct dependencies. Deliver the complete fixed file.
-After resolving an anomaly: cleanup report (`@rules/mvc.md`) then offer `Do you want to remember this point? /electron-save-memory`.
+- Before the delivery summary: fix a discrepancy in place (affected file + direct dependencies, complete file rewritten), then the cleanup report (`@rules/mvc.md`) and the offer `Do you want to remember this point? /electron-save-memory`.
+- After the delivery summary, Phase 5 is closed: route any change to `/electron-fix-issue` or `/electron-add-feature`, which record it under `[Unreleased]` in `docs/release/CHANGELOG.md` and refresh the README when needed.

@@ -4,6 +4,24 @@ All notable changes to this generator are documented in this file.
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 (This is the changelog of the **generator** itself, distinct from the `docs/release/CHANGELOG.md` of each generated app.)
 
+## [2.4.0] - 2026-12-05
+### Added
+- `.claude/scripts/write-delivery-files.mjs` and `.claude/templates/delivery/` (`settings.delivered.json`, `stop-lint.cjs`): Phase 5 writes the delivered `.claude/settings.json` from the template (`--sf` adds `Bash(sf:*)`, `--stop-guard` ships the optional lint guard) instead of copying a JSON block from the skill. Tested on fixtures only.
+- `electron-p5-development` starts with an entry check: project root, specs `01` to `04` present, locked options read from section 5 of the contract.
+
+### Changed
+- `electron-p5-development` runs `verification.md` §B after every batch and §A once the dependency manifest (`package.json`) is delivered (last code batch), then after the tests batch.
+- Binding references read by section: `design-system.md` §2, §5, §8, §10, §12 and `layout.md` §5, §6, §8, §12.
+- The generated `CLAUDE.md` records `Framework: electron v[framework version]`, read from the header of the generator `CLAUDE.md`: the skill no longer changes at each version.
+- The contract deviation protocol is stated in the skill; each validated deviation goes to the generated `CLAUDE.md`.
+- After the delivery summary, changes go through `/electron-fix-issue` or `/electron-add-feature`, which keep the changelog and the README up to date.
+- The skill no longer copies the `.gitignore` patterns or the install commands: it points to the `rules/config.md` template.
+- The description lists the delivery files.
+
+### Fixed
+- The application icon chosen in Phase 1 was never copied to `resources/icon.ico`. It is now copied with a shell command, never with `Write` (binary file).
+- The framework version of the generated `CLAUDE.md` read 2.3.0 in the template and "currently 2.2.0" in the next sentence.
+
 ## [2.3.0] - 2026-12-05
 ### Added
 - `.claude/scripts/check-contract.mjs`: compares the file tree of `docs/specs/04-architect.md` (section 1) with the disk and reports missing and undeclared files (`verification.md` B.11, file part). Tested on fixtures only; no command calls it yet (`ELEC-007`).
