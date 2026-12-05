@@ -20,11 +20,13 @@ Produce a complete, unambiguous architectural contract that freezes the file tre
 
 **Phase banner (show first)** — before anything else, output the phase banner as plain Markdown in the user's language, **never inside a code block or fenced block**. Three blocks, each on its own line: (1) H2 heading: Phase 4/5 — Architecture; (2) progress line: Scoping ✓ · Features ✓ · Surfaces ✓ · ▶ Architecture · Development; (3) intent in italics: Lock the file/structure contract. See `## PIPELINE` in `CLAUDE.md`.
 
-At start: read `design-system.md`, `layout.md` (no longer auto-imported), `@rules/mvc.md` (tree, batches, MVC conventions) and `@rules/css.md` (tokens → CSS). **If the Salesforce CLI integration is on (Phase 1), also read @rules/sf-cli.md** (runner, channels, Org Manager scaffold). Read `docs/specs/01-scoping.md` through `03-surfaces.md` for the validated decisions.
+**Preconditions** - `docs/specs/01-scoping.md`, `02-featuring.md` and `03-surfaces.md` must exist. If one is missing: stop, name the missing file and the phase that writes it, and point to `/electron-show-state`. Never rebuild a missing spec from memory. If `docs/specs/04-architect.md` already exists, ask with `AskUserQuestion` before going further: `Keep the existing contract (recommended)` / `Rebuild it`.
+
+At start: read `@rules/mvc.md` (tree, batches, MVC conventions) and `@rules/css.md` (tokens → CSS). **If the Salesforce CLI integration is on (Phase 1), also read @rules/sf-cli.md** (runner, channels, Org Manager scaffold). Read `docs/specs/01-scoping.md` through `03-surfaces.md` for the validated decisions (the derived palette is in `01-scoping.md`). From the binding references, read only what the contract needs: `design-system.md` §2 to §4 and §13 (token names), `layout.md` §1 and §12 (global structure, composition patterns). Open another section only when a row of the contract depends on it.
 
 Present (in the user's language, as plain Markdown — never inside a code block):
 
-1. **Complete project tree** (model: `@rules/mvc.md`) with the role of each file.
+1. **Complete project tree** (model: `@rules/mvc.md`) as a `| Path | Role |` table: one row per file, path relative to the project root, conditional files only when their option is on.
 2. **IPC channels table** (naming convention `entity:action`, centralized in `ipc-channels.ts`):
 
 | Channel | Controller | Model method | `window.api` | Consuming view |
@@ -40,10 +42,12 @@ Present (in the user's language, as plain Markdown — never inside a code block
 
 | design-system.md token | Light value | Dark value | Target CSS rule |
 | ---------------------- | ----------- | ---------- | --------------- |
-| `--bg`                 | #FFFFFF     | #111519    | body, #main-content |
-| `--bg-subtle`          | #F1F4F7     | #1A2025    | #topbar (chrome, surface ladder N1) |
-| `--primary-600`        | #3D729E     | #3D729E    | .btn-primary; feeds `--primary` → .tab.is-active, .tabs::after (underline) |
+| `--bg`                 | `<light>`   | `<dark>`   | body, #main-content |
+| `--bg-subtle`          | `<light>`   | `<dark>`   | #topbar (chrome, surface ladder N1) |
+| `--primary-600`        | `<light>`   | `<dark>`   | .btn-primary; feeds `--primary` → .tab.is-active, .tabs::after (underline) |
 | …                      | …           | …          | …               |
+
+   `<light>` / `<dark>` are placeholders, not values: fill them from the derived palette recorded in `01-scoping.md`.
 
    The example rows in both tables use the **default composition** (topbar + tabs). Consuming views and CSS targets always follow **the retained composition from `docs/specs/03-surfaces.md`** — another pattern (`layout.md` §12) replaces them with its own shell components and anchors.
 
@@ -51,7 +55,7 @@ Present (in the user's language, as plain Markdown — never inside a code block
 
 4. **Source → test mapping** (only if tests enabled in Phase 1): each source module → its `*.test.ts(x)` file (incl. `sf-cli.ts` / `org.controller.ts` if the Salesforce integration is on). See `@rules/tests.md`.
 
-**→ Validation required. This contract is locked.**
+**→ Validation required.** Ask with `AskUserQuestion`: `Validate the contract (recommended)` / `Adjust`. On `Adjust`, take the change as free text, apply it, show only the changed parts, and ask again. Repeat until validated. Once validated, the contract is locked.
 
 Any deviation (merge, split, rename, addition, removal of a file, IPC channel, or library) requires:
 
@@ -63,6 +67,14 @@ Any deviation (merge, split, rename, addition, removal of a file, IPC channel, o
 
 ## Write the spec
 
-Once validated, write the full contract to `docs/specs/04-architect.md` (in the user's language). This file is the **locked source of truth** re-read by `/electron-p5-development`, `/electron-load-project`, `/electron-show-contract`, `/electron-add-feature`, and `/electron-refactor-code`.
+Once validated, write the full contract to `docs/specs/04-architect.md` (in the user's language), with these sections in this order. Headings are `## N. <title>`: translate the title, keep the number, because the numbers are the language-independent anchors read by `.claude/scripts/check-contract.mjs`.
+
+1. File tree - the `| Path | Role |` table, each path in backticks.
+2. IPC channels - the channels table.
+3. Tokens → CSS rules - the tokens table, with the project values.
+4. Source → test mapping - `| Source | Test |` table; if tests are off, the single line `None (tests disabled in Phase 1).`
+5. Locked options - DB, Salesforce CLI, splash screen, tests, packaging, i18n: on or off, as validated in Phases 1 and 3.
+
+This file is the **locked source of truth** re-read by `/electron-p5-development`, `/electron-load-project`, `/electron-show-contract`, `/electron-add-feature`, and `/electron-refactor-code`.
 
 → Chain to `/electron-p5-development` after validation.

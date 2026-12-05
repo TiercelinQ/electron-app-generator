@@ -4,6 +4,20 @@ All notable changes to this generator are documented in this file.
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 (This is the changelog of the **generator** itself, distinct from the `docs/release/CHANGELOG.md` of each generated app.)
 
+## [2.3.0] - 2026-12-05
+### Added
+- `.claude/scripts/check-contract.mjs`: compares the file tree of `docs/specs/04-architect.md` (section 1) with the disk and reports missing and undeclared files (`verification.md` B.11, file part). Tested on fixtures only; no command calls it yet (`ELEC-007`).
+- `electron-p4-architect` writes `04-architect.md` with fixed numbered sections (file tree, IPC channels, tokens, test mapping, locked options); the numbers are the anchors read by the script.
+
+### Changed
+- `electron-p4-architect` reads only the needed sections of the binding references: `design-system.md` §2 to §4 and §13, `layout.md` §1 and §12 (about 95 KB down to 39 KB).
+- The contract tree is a `| Path | Role |` table instead of a box-drawing tree.
+- The token table examples use `<light>` / `<dark>` placeholders filled from the palette recorded in `01-scoping.md`, instead of the default palette hex values.
+- The contract is validated with `AskUserQuestion` (`Validate` / `Adjust`), with an adjustment loop.
+
+### Fixed
+- `electron-p4-architect` did not handle a missing `01` to `03` spec or an existing `04-architect.md`.
+
 ## [2.2.0] - 2026-11-29
 ### Added
 - `electron-p2-featuring` checks the v1.0 features against the Phase 1 choices: a library outside the stack or the Salesforce integration can be validated there and is recorded in `01-scoping.md`.

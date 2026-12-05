@@ -83,7 +83,7 @@ Apply `@rules/verification.md` — both the executable commands (§A, blocking w
 
   ## Origin
 
-  Framework: electron v2.2.0
+  Framework: electron v2.3.0
 
   ## Business context
 
