@@ -22,7 +22,7 @@
 | v1.1    | 2026-06-14 | line-height · dark semantic backgrounds · `color-scheme` · WCAG AA target · layering scale |
 | v1.0    | initial    | CSS custom properties port: typography, colors, spacing, components, states |
 
-> The Python generator `design-system.md` and the Flutter version were aligned with v2.0 (shared palette and derivation model). They are **not** updated by v2.1: the neutral values, the accent AA darkening, `--bg-panel` and `--danger-fill` below differ from theirs until they are aligned. Per-file versions: CSS rules in `rules/css.md`, layout in `layout.md`.
+> The Python `design-system.md v2.1` shares the palette, the derivation model and every token value below, the AA floor (§2) included. The Flutter `design-system.md v2.1` shares the default-palette values but not the 2026-11-28 AA floor, so its derived tokens can differ for another accent. Per-file versions: CSS rules in `rules/css.md`, layout in `layout.md`.
 
 Every generated application references the active version in its `README.md`.
 
