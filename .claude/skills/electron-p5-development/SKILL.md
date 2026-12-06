@@ -1,7 +1,7 @@
 ---
 name: electron-p5-development
 description: Phase 5 of the Electron app generation cycle. Batch development written directly to disk, executable verification, then the delivery files (README, generated CLAUDE.md, changelog seed, .claude/settings.json, S0 baseline session). Invoke once the Phase 4 contract is validated.
-model: sonnet
+model: claude-sonnet-5-5
 effort: medium
 ---
 

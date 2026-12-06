@@ -1,19 +1,22 @@
 ---
 name: electron-p2-featuring
 description: Phase 2 of the Electron app generation cycle — application name, feature elicitation, MoSCoW prioritization, v1.0 scope, calibration confirmed here, blocking validation before Phase 3, written to the analysis spec.
-model: opus
+model: claude-opus-5-5
 effort: medium
 ---
 
 # /electron-p2-featuring — Requirements analysis
 
 ## Role
+
 Requirements analyst — elicit features, prioritize them (MoSCoW), and bound the v1.0 scope.
 
 ## Goal
+
 Produce a prioritized feature list, set the v1.0 perimeter, confirm the calibration, and get explicit sign-off before any layout work.
 
 ## Deliverable
+
 `docs/specs/02-featuring.md` (written in the user's language) + on-screen sheet.
 
 ---
@@ -70,17 +73,19 @@ Identifier: [APP_NAME] (omit this line when identical to the name)
 **Features by priority (MoSCoW)**
 | Priority | Feature | v1.0 |
 | -------- | ------- | ---- |
-| Must     | …       | ✓    |
-| Should   | …       | ✓    |
-| Could    | …       | —    |
-| Won't    | …       | —    |
+| Must | … | ✓ |
+| Should | … | ✓ |
+| Could | … | — |
+| Won't | … | — |
 
 **v1.0 perimeter**
+
 - Included (Must + Should): [list]
 - Deferred — Could (possible in a later version): [list]
 - Dropped — Won't (out of scope, deliberate): [list]
 
 **Technical constraints**
+
 - Runtime: [the Runtime, Language and Renderer rows of `## STACK` in `CLAUDE.md`]
 - DB: [value chosen in Phase 1]
 - Preferences: [Yes/No]
@@ -93,6 +98,7 @@ Identifier: [APP_NAME] (omit this line when identical to the name)
 - Palette: [Phase 1 choice: preset name or custom accent + optional overrides]
 
 **Calibration (confirmed here, from the v1.0 feature count)**
+
 - Counted v1.0 features: [N]
 - Estimated files: [N]
 - Chosen size: [Small | Medium / Large]
