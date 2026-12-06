@@ -4,6 +4,21 @@ All notable changes to this generator are documented in this file.
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 (This is the changelog of the **generator** itself, distinct from the `docs/release/CHANGELOG.md` of each generated app.)
 
+## [3.2.0] - 2026-12-06
+### Added
+- `hooks/useSortableTable.ts` in the contract tree of `references/rules/mvc.md`: the single sort implementation of every data table (`layout.md` §8). `electron-p4-architect` records the sort type of each column and cites `layout.md` §8 in `Apply`; `verification.md` §B.6 checks it.
+
+### Changed
+- Rules moved from `.claude/rules/` to `.claude/references/rules/`: Claude Code loads `.claude/rules/` at session start, so the rules are now read on demand as `CLAUDE.md` states. Every reference is rewritten `@references/rules/<file>.md`; the `electron-executor` agent reads a rule cited by its former path in an older plan from the new folder.
+- `electron-run-tests` (`run-verification.mjs`), `electron-release` (`bump-release.mjs`, read-only then apply), `electron-p5-development`, `electron-add-feature` and `electron-fix-issue` (`static-checks.mjs` before the §B read-through; `search-sf-catalog.mjs` in `electron-add-feature`) call the `.claude/scripts/`, with the manual procedure as fallback when Node is absent or a script exits 4. `verification.md` §B names the points `static-checks.mjs` covers. Tried on fixtures, not on a generated app.
+
+### Fixed
+- Global `uncaughtException` handler (`references/rules/errors.md`, `mvc.md`, `verification.md` §B.4b): log, synchronous cleanup, generic `dialog.showErrorBox`, then `app.exit(1)`, without relaunch.
+- `static-checks.mjs` point 15 reports versions that cannot be read, as in the other generators.
+
+### Security
+- `sf` runner (`references/rules/sf-cli.md`): `run()` refuses any argument that contains `"`. On Windows `cross-spawn` runs the `sf.cmd` shim through `cmd.exe` and doubles the escaping only for a shim under `node_modules/.bin`: through the global npm shim, an argument with an odd number of `"` followed by `&`, `|`, `<` or `>` ran a command (checked on cross-spawn 7.0.6). The statements that cross-spawn never uses a shell are corrected in `sf-cli.md`, `security.md` and `verification.md`.
+
 ## [3.1.0] - 2026-12-06
 ### Added
 - `.claude/standards/`: catalog of official standards, `INDEX.md` plus `electron-security.md` (SEC-01 to SEC-17, security checklist, process model, IPC), `typescript.md` (TS-01 to TS-11), `react.md` (RCT-01 to RCT-15) and `node.md` (NODE-01 to NODE-08). Each entry quotes its official source page and a check date; the rules win, and an entry already covered by a rule points to it.

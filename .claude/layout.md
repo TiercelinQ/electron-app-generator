@@ -149,7 +149,7 @@ Default values, customizable in Phase 3.
 | `show`            | `false` then `ready-to-show` (zero white flash) |
 | `backgroundColor` | current theme `--bg` as a literal (the main process cannot read CSS): `#FFFFFF` light, `#111519` dark (anti-flash) |
 | `autoHideMenuBar` | `true`: no native Windows menu |
-| `webPreferences`  | locked, see `rules/security.md` |
+| `webPreferences`  | locked, see `references/rules/security.md` |
 | `icon`            | `resources/icon.ico` (provided by the user, otherwise Electron default) |
 
 ---
@@ -269,7 +269,7 @@ Component: `views/ToastManager.tsx` - queue in React state, `#toast-container` c
 
 - The `ToastManager` (`views/ToastManager.tsx`) anchors `#toast-container` per `TOAST_POSITION`.
 - `TOAST_POSITION` (`src/shared/config.ts`) = `"top-right"` by default, modified per Phase 3 choice.
-- Each anchor is a named CSS rule in `styles.css` (position classes on `#toast-container` - no inline style, `@rules/css.md`).
+- Each anchor is a named CSS rule in `styles.css` (position classes on `#toast-container` - no inline style, `@references/rules/css.md`).
 - The consumer owns the timers.
 
 ### Display durations
@@ -379,7 +379,7 @@ Default values below.
 - Row: dynamic height (vertical padding `--spacing-2` = 8px), cell horizontal padding `--spacing-3`, 1px `--border-subtle` bottom border.
 - Columns: dynamic width (`table-layout: auto`). Exception: actions column - fixed width per content.
 - Numeric columns: right aligned, `font-variant-numeric: tabular-nums`.
-- Column sorting: clicking a sortable column header sorts by that column; a second click reverses the order (ascending, then descending). The active column shows a Lucide `ChevronUp` (ascending) or `ChevronDown` (descending) `--icon-sm` indicator and carries `aria-sort`; other columns show none. One sort column at a time. Data columns are sortable by default; a presentational column such as the actions column is not. Digits inside text sort numerically ("2" before "10").
+- Column sorting: clicking a sortable column header sorts by that column; a second click reverses the order (ascending, then descending). The active column shows a Lucide `ChevronUp` (ascending) or `ChevronDown` (descending) `--icon-sm` indicator and carries `aria-sort`; other columns show none. One sort column at a time. Data columns are sortable by default; a presentational column such as the actions column is not. Digits inside text sort numerically ("2" before "10"). Implemented once by `hooks/useSortableTable.ts` (`@references/rules/mvc.md`); a view never re-implements sorting.
 - Selected row (`.is-selected`): `--primary-bg` bg **plus a 2px `--primary` bar** on the leading edge of the first cell.
 - Row hover: bottom border strengthens `--border-subtle` → `--border`, plus the `--bg-subtle` secondary cue allowed on wide rows (`design-system.md §8`).
 - Row alternation: disabled (uniform surfaces, depth by stroke).
@@ -680,7 +680,7 @@ A classic File/Edit/View command bar above the content - for command-driven, doc
 
 **When to recommend**: many commands for few views (editor, document tool, admin console); actions that do not map onto navigation tabs; users expecting the File/Edit/View convention.
 
-**Implementation notes**: anchor `#menubar`. **Technical constraint**: this is a custom in-app menu styled with tokens, not the native OS menu - the native `Menu` cannot be styled and would break the design system, so `autoHideMenuBar: true` stays (§2). Panels open on click, close on Escape / outside click (§9), and read the `--z-*` tokens (no inline style, `@rules/css.md`). Menu items dispatch to renderer state or `window.api` - never to an Electron `role`-based native menu.
+**Implementation notes**: anchor `#menubar`. **Technical constraint**: this is a custom in-app menu styled with tokens, not the native OS menu - the native `Menu` cannot be styled and would break the design system, so `autoHideMenuBar: true` stays (§2). Panels open on click, close on Escape / outside click (§9), and read the `--z-*` tokens (no inline style, `@references/rules/css.md`). Menu items dispatch to renderer state or `window.api` - never to an Electron `role`-based native menu.
 
 **Interactions**: toasts (§5), drawer (§6), statusbar (§7), and modals (§8) unchanged. The menu bar is a **command** surface: it composes with a navigation surface (tabs P1 or sidebar P2) rather than replacing it. Commands do not belong in the topbar.
 

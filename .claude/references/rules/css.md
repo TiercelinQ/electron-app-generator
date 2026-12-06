@@ -6,7 +6,7 @@
 | --------------------------------------- | --------------------------------------------------------------- |
 | `src/renderer/src/styles/tokens.css`    | All tokens — `:root` (light) + `[data-theme="dark"]`            |
 | `src/renderer/src/styles/styles.css`    | All component rules — consumes only `var(--token)`              |
-| `src/renderer/src/styles/splash.css`    | Splash rules (if splash enabled) — consumes only `var(--token)`, linked by `splash.html` — @rules/splash.md |
+| `src/renderer/src/styles/splash.css`    | Splash rules (if splash enabled) — consumes only `var(--token)`, linked by `splash.html` — @references/rules/splash.md |
 
 Imported once in `main.tsx`, in this order: `tokens.css` then `styles.css`. Icons are **`lucide-react` component imports** in the views (tree-shaken, no global stylesheet — `design-system.md §10`). `splash.html` links `tokens.css` then `splash.css` (its own entry, not imported by `main.tsx`).
 
@@ -126,7 +126,7 @@ body { ... }
 /* Tables */
 .data-table { ... }
 .data-table thead th { ... }
-.data-table thead th.is-sortable { ... }   /* clickable sort header: cursor pointer + ChevronUp/ChevronDown indicator on the active column (layout.md §8) */
+.data-table thead th.is-sortable { ... }   /* clickable sort header: cursor pointer + ChevronUp/ChevronDown indicator on the active column (layout.md §8); class and aria-sort from hooks/useSortableTable.ts */
 
 /* Pagination */
 
@@ -197,4 +197,4 @@ In Phase 1 the project picks a **palette** (named or custom): the accent is mand
 
 ## Integrity verification
 
-Detailed in `@rules/verification.md`. Key points: zero hardcoded visual value in TS/TSX and zero inline `style={}` (the only JS-written visuals are `--underline-x`/`--underline-w` on the tabs container); `styles.css` consumes only `var(--token)` (no literal value, no `[data-theme]` selector, no `prefers-color-scheme`); dark mode confined to the single `[data-theme="dark"]` block of `tokens.css`, with `color-scheme` declared per theme; stroke-based depth held (radius only via `var(--radius)`, no `box-shadow`, no gradient); no CSS framework / CSS-in-JS / CSS Modules; `z-index` read from the `--z-*` tokens; focus floor `:where(:focus-visible)` present and no bare `outline: none`; the two allowed `@media` blocks present (universal `prefers-reduced-motion`, `forced-colors`); surface ladder respected (chrome on `--bg-subtle`, floating layers on `--bg-elevated`); no selected or status state carried by color alone.
+Detailed in `@references/rules/verification.md`. Key points: zero hardcoded visual value in TS/TSX and zero inline `style={}` (the only JS-written visuals are `--underline-x`/`--underline-w` on the tabs container); `styles.css` consumes only `var(--token)` (no literal value, no `[data-theme]` selector, no `prefers-color-scheme`); dark mode confined to the single `[data-theme="dark"]` block of `tokens.css`, with `color-scheme` declared per theme; stroke-based depth held (radius only via `var(--radius)`, no `box-shadow`, no gradient); no CSS framework / CSS-in-JS / CSS Modules; `z-index` read from the `--z-*` tokens; focus floor `:where(:focus-visible)` present and no bare `outline: none`; the two allowed `@media` blocks present (universal `prefers-reduced-motion`, `forced-colors`); surface ladder respected (chrome on `--bg-subtle`, floating layers on `--bg-elevated`); no selected or status state carried by color alone.

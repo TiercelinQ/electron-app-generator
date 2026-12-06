@@ -1,8 +1,8 @@
 # Salesforce CLI integration rules — Electron app
 
-> Conditional — only when Phase 1 "Salesforce CLI" = `Yes`. When enabled, the default scaffold is **runner + typed helpers + a starter Org Manager** (`@rules/mvc.md`). Targets the **`sf` v2 CLI** only. The app never handles OAuth tokens — `sf` owns the auth flow and the OS keychain.
+> Conditional — only when Phase 1 "Salesforce CLI" = `Yes`. When enabled, the default scaffold is **runner + typed helpers + a starter Org Manager** (`@references/rules/mvc.md`). Targets the **`sf` v2 CLI** only. The app never handles OAuth tokens — `sf` owns the auth flow and the OS keychain.
 
-The runner lives in the **main process** (`src/main/models/sf-cli.ts`) — the renderer never spawns a process. The Org Manager view reaches it through the standard IPC path (`@rules/mvc.md`): `view → window.api → preload → controller → model`.
+The runner lives in the **main process** (`src/main/models/sf-cli.ts`) — the renderer never spawns a process. The Org Manager view reaches it through the standard IPC path (`@references/rules/mvc.md`): `view → window.api → preload → controller → model`.
 
 ## Command catalog (source of truth for sf commands/flags)
 
@@ -20,12 +20,12 @@ The main process shells out to the user's `sf` binary with `--json` and parses t
 - `sf` is a **runtime prerequisite**; if absent → a clear toast (the runner maps `ENOENT`). The official Salesforce Extension Pack / DX tooling is a documented optional recommendation in the README only — never a hard dependency of the generated app.
 - **Resolve `sf` cross-OS via a `sfPath` preference (no platform branch).** When persistent preferences are enabled (Phase 1), store an optional `sfPath` key in `preferences.json` (`preferences.model.ts`): empty → the bare command `sf` is resolved from PATH (cross-spawn); set → the configured absolute path is used. Inject the reader into the model: `new SfCli(() => preferencesModel.get("sfPath") || "sf")`. This covers non-standard installs (the standalone installer's bundled binary, custom paths) on every OS without an `if (win32)`.
 - **Install (cross-OS, documented in the README, not imposed)**: the official `sf` installer for the user's OS bundles its own Node and avoids coupling to the system Node version; `npm install -g @salesforce/cli` also works but runs on the system Node. Either way the app only needs `sf` reachable (PATH or `sfPath`).
-- **Use `cross-spawn`, not `node:child_process`.** On Windows the `sf` binary is a `sf.cmd` shim; a bare `child_process.spawn("sf", …, { shell:false })` fails with `ENOENT` (and Node's security fix blocks running a `.cmd` without a shell). `cross-spawn` resolves the shim and **escapes arguments correctly** — it keeps the "argument array, no injectable shell" guarantee on every OS. Add `cross-spawn` (dependency) + `@types/cross-spawn` (dev) — see `@rules/config.md`. `esModuleInterop` is already true under electron-vite; `electron-vite` bundles `cross-spawn` into the main bundle automatically (no extra config).
+- **Use `cross-spawn`, not `node:child_process`.** On Windows the `sf` binary is a `sf.cmd` shim; a bare `child_process.spawn("sf", …, { shell:false })` fails with `ENOENT` (and Node's security fix blocks running a `.cmd` without a shell). `cross-spawn` resolves the shim and runs it through `cmd.exe /d /s /c` with each argument quoted and escaped, but it doubles the escaping only for a shim under `node_modules/.bin`. The global npm shim (`%AppData%\npm\sf.cmd`) hands `%*` to a second `cmd.exe` parse, so an argument with an odd number of `"` followed by `&`, `|`, `<` or `>` runs a command (checked on cross-spawn 7.0.6, 2026-12-06). The runner therefore refuses any argument that contains `"`. Add `cross-spawn` (dependency) + `@types/cross-spawn` (dev), see `@references/rules/config.md`. `esModuleInterop` is already true under electron-vite; `electron-vite` bundles `cross-spawn` into the main bundle automatically (no extra config).
 
 ## Runner — `src/main/models/sf-cli.ts`
 
 ```ts
-import spawn from "cross-spawn";          // resolves the Windows sf.cmd shim, escapes args — no injectable shell
+import spawn from "cross-spawn";          // resolves the Windows sf.cmd shim (run through cmd.exe: see the guard in run())
 import type { IpcResult } from "../../shared/types";
 
 export interface SfEnvelope<T> { status: number; result: T; warnings?: string[]; message?: string; name?: string; }
@@ -36,8 +36,10 @@ export class SfCli {
 
   /** Run `sf <args> --json`. args is an ARRAY — never a concatenated shell string (security). */
   async run<T>(args: string[]): Promise<IpcResult<T>> {
+    // Windows: cmd.exe re-parses a global npm sf.cmd, where a " in an argument breaks out of its quotes.
+    if (args.some((a) => a.includes('"'))) return this.fail("Le caractère \" n'est pas accepté dans une valeur transmise à sf.");
     return new Promise((resolve) => {
-      const child = spawn(this.resolveBin(), [...args, "--json"]);   // cross-spawn — args array, no injectable shell
+      const child = spawn(this.resolveBin(), [...args, "--json"]);   // cross-spawn, args array
       let out = "", err = "";
       child.stdout?.on("data", (d) => (out += d));       // cross-spawn types streams as nullable
       child.stderr?.on("data", (d) => (err += d));
@@ -60,8 +62,8 @@ export class SfCli {
 }
 ```
 
-- `spawn(bin, [...args, "--json"])` via **`cross-spawn`** — argument array, no shell (cross-spawn never spawns through a shell, so there is no injectable command line). User values (alias, SOQL) are **separate array elements**, never spliced into a string. This is the command-injection guard (`@rules/security.md`).
-- The runner returns `IpcResult<T>` (`@rules/errors.md`) — **not** the vscode `Result<T>`. The controller surfaces the failure as a toast; the renderer only reads `result.ok`.
+- `spawn(bin, [...args, "--json"])` via **`cross-spawn`**: argument array. On Windows cross-spawn runs the `.cmd` shim through `cmd.exe`, so `run()` first refuses any argument that contains `"`, the only character that breaks out of a quoted argument through the global npm shim. User values (alias, SOQL) are **separate array elements**, never spliced into a string; SOQL string literals use single quotes. Together this is the command-injection guard (`@references/rules/security.md`).
+- The runner returns `IpcResult<T>` (`@references/rules/errors.md`) — **not** the vscode `Result<T>`. The controller surfaces the failure as a toast; the renderer only reads `result.ok`.
 - Parse **defensively**: `sf` field names vary across CLI versions. Read the `status`/`result` envelope, guard missing fields, and verify the actual shape at generation time against the installed `sf`.
 - Map a non-zero `status` / `ENOENT` / unparseable output to an `IpcResult` error — the controller decides the toast.
 
@@ -89,14 +91,14 @@ runApex(file: string, org?: string): Promise<IpcResult<...>>                // s
 
 - The main process **drives** `sf org login/logout` and `sf config set target-org`; it never reads, writes, or stores a token. `sf` performs the OAuth web flow and stores tokens in its own keychain.
 - "Reconnect on expired token" = re-run `sf org login web` for that alias (`connectedStatus === "RefreshTokenAuthError"`).
-- The app may persist a **non-secret** alias in `preferences.json`; never a token (`@rules/security.md`). If a real secret ever has to be stored, use Electron's `safeStorage` — never plain `preferences.json`.
+- The app may persist a **non-secret** alias in `preferences.json`; never a token (`@references/rules/security.md`). If a real secret ever has to be stored, use Electron's `safeStorage` — never plain `preferences.json`.
 
 ## Starter Org Manager (default scaffold)
 
-One entity = `model + controller + view` (`@rules/mvc.md`). The Org Manager is that entity for the `sf` integration:
+One entity = `model + controller + view` (`@references/rules/mvc.md`). The Org Manager is that entity for the `sf` integration:
 
 - **Model** (`src/main/models/sf-cli.ts`): the runner + typed helpers above.
-- **Controller** (`src/main/controllers/org.controller.ts`): one `ipcMain.handle` per `sf:org:*` channel, each validating its input (alias non-empty, expected type) before calling the helper, returning `IpcResult<T>`. Channels declared in `src/shared/ipc-channels.ts` (`@rules/config.md`):
+- **Controller** (`src/main/controllers/org.controller.ts`): one `ipcMain.handle` per `sf:org:*` channel, each validating its input (alias non-empty, expected type) before calling the helper, returning `IpcResult<T>`. Channels declared in `src/shared/ipc-channels.ts` (`@references/rules/config.md`):
   - `sf:org:list` → `listOrgs`
   - `sf:org:login` → `loginWeb` (alias from the renderer, validated)
   - `sf:org:logout` → `logout` (after a styled confirmation modal in the view)
@@ -108,14 +110,15 @@ One entity = `model + controller + view` (`@rules/mvc.md`). The Org Manager is t
 ## Anti-patterns — what NOT to do
 
 - **Do not** build the `sf` command as a concatenated string or use `shell: true` with interpolated input — pass an args array via `cross-spawn`.
+- **Do not** remove the `"` guard of `run()` or call `spawn` outside `run()`: cross-spawn escapes a global npm `sf.cmd` only once.
 - **Do not** call `node:child_process.spawn("sf", …)` directly — on Windows it fails to resolve the `sf.cmd` shim (`ENOENT`). Use `cross-spawn`.
 - **Do not** spawn `sf` from the renderer or the preload — the runner lives in `src/main/models/` and is reached only through IPC.
 - **Do not** read, store, or log an org token — `sf` owns tokens; the app stores at most a non-secret alias.
 - **Do not** add `jsforce`/`@salesforce/core` for the v1 use cases — the CLI covers them.
-- **Do not** return a raw `Promise` rejection across the IPC — the runner returns `IpcResult<T>`; the controller never re-throws a known sf failure (`@rules/errors.md`).
+- **Do not** return a raw `Promise` rejection across the IPC — the runner returns `IpcResult<T>`; the controller never re-throws a known sf failure (`@references/rules/errors.md`).
 - **Do not** assume exact `sf --json` field names — parse defensively and verify against the installed CLI.
 - **Do not** target `sfdx` (legacy) — `sf` v2 only.
 
 ## Integrity verification
 
-Detailed in `@rules/verification.md`. Key points (if sf enabled): all `sf` calls go through `src/main/models/sf-cli.ts` via **`cross-spawn`** with an args array (no `node:child_process` direct, no shell, no renderer spawn); `sf` resolved from PATH or the `sfPath` preference (cross-OS, no platform branch); ENOENT → clear toast pointing to install / `sfPath`; no token stored/logged; Org Manager channels validate input and the view refreshes after a mutation; `cross-spawn` bundled by electron-vite into the main bundle; README documents the cross-OS `sf` prerequisite + `sfPath` + optional tooling recommendation.
+Detailed in `@references/rules/verification.md`. Key points (if sf enabled): all `sf` calls go through `src/main/models/sf-cli.ts` via **`cross-spawn`** with an args array (no `node:child_process` direct, no shell, no renderer spawn); `run()` refuses an argument containing `"`; `sf` resolved from PATH or the `sfPath` preference (cross-OS, no platform branch); ENOENT → clear toast pointing to install / `sfPath`; no token stored/logged; Org Manager channels validate input and the view refreshes after a mutation; `cross-spawn` bundled by electron-vite into the main bundle; README documents the cross-OS `sf` prerequisite + `sfPath` + optional tooling recommendation.

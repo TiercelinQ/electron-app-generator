@@ -38,7 +38,7 @@ A **breaking change** (incompatible with the previous version) is marked with a 
 ## Version source — single source + mirror
 
 - **Canonical**: `package.json` `"version"`.
-- **Mirror**: `src/shared/config.ts` `APP_VERSION` — must equal `package.json` `"version"` at all times. `/electron-release` writes both; verification asserts the equality (`@rules/verification.md`).
+- **Mirror**: `src/shared/config.ts` `APP_VERSION` — must equal `package.json` `"version"` at all times. `/electron-release` writes both; verification asserts the equality (`@references/rules/verification.md`).
 - The version at the **top released block** of `docs/release/CHANGELOG.md` must match the canonical version. Between releases, `[Unreleased]` sits above it and carries the pending entries.
 
 ## SemVer mapping (per maintenance operation)
@@ -66,7 +66,7 @@ The inferred increment is **proposed** to the user (`AskUserQuestion`, inferred 
 ### What counts as breaking (MAJOR) for an Electron app
 
 - A feature/screen removed that a user relied on.
-- A DB schema migration that cannot read the previous data format (`@rules/db.md`).
+- A DB schema migration that cannot read the previous data format (`@references/rules/db.md`).
 - A config/preferences format change that requires manual user action.
 - Dropping support for an OS/runtime baseline (Windows version, Node/Electron floor).
 - An IPC channel contract removed/renamed in a way that breaks a documented external integration (rare for a desktop app).
@@ -82,4 +82,4 @@ The inferred increment is **proposed** to the user (`AskUserQuestion`, inferred 
 
 ## Integrity verification
 
-Detailed in `@rules/verification.md`. Key points: `docs/release/CHANGELOG.md` present and Keep a Changelog-shaped; the top released version matches `package.json` `"version"` and `src/shared/config.ts` `APP_VERSION` (all three equal); every maintenance change added an `[Unreleased]` entry in the right category (no silent change); after a release, `[Unreleased]` is reset empty and the cut block carries the correct version + date.
+Detailed in `@references/rules/verification.md`. Key points: `docs/release/CHANGELOG.md` present and Keep a Changelog-shaped; the top released version matches `package.json` `"version"` and `src/shared/config.ts` `APP_VERSION` (all three equal); every maintenance change added an `[Unreleased]` entry in the right category (no silent change); after a release, `[Unreleased]` is reset empty and the cut block carries the correct version + date.

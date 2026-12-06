@@ -29,7 +29,7 @@ If the project root has not been provided in this flow, first ask: `Project root
 
 If no contract is known: stop and ask for `/electron-load-project`.
 
-**Load context**: read `docs/specs/04-architect.md` (locked contract) and `docs/specs/05-solution-design.md` (locked solution design; absent on an app delivered before it existed: the new entry starts the file, with a `## 1.` section summarizing the app-wide design read from the code), then `@rules/plan.md` · `@rules/mvc.md` · `@rules/css.md` · `@rules/errors.md` · `@rules/config.md` · `@rules/security.md` · `@rules/db.md` (if DB) · `@rules/sf-cli.md` (if the Salesforce CLI integration is on) · `@rules/versioning.md` · `@rules/verification.md` (not auto-imported). Read `design-system.md` / `layout.md` on demand (no longer auto-imported) before any UI change. For an `sf`-related change, consult the matching `sf-cli-reference/` section file before writing any command/flag.
+**Load context**: read `docs/specs/04-architect.md` (locked contract) and `docs/specs/05-solution-design.md` (locked solution design; absent on an app delivered before it existed: the new entry starts the file, with a `## 1.` section summarizing the app-wide design read from the code), then `@references/rules/plan.md` · `@references/rules/mvc.md` · `@references/rules/css.md` · `@references/rules/errors.md` · `@references/rules/config.md` · `@references/rules/security.md` · `@references/rules/db.md` (if DB) · `@references/rules/sf-cli.md` (if the Salesforce CLI integration is on) · `@references/rules/versioning.md` · `@references/rules/verification.md` (not auto-imported). Read `design-system.md` / `layout.md` on demand (no longer auto-imported) before any UI change. For an `sf`-related change, consult the matching `sf-cli-reference/` section file before writing any command/flag: `node "${CLAUDE_SKILL_DIR}/../../scripts/search-sf-catalog.mjs" "<command>" --flags <a,b>` returns only that entry and the status of each flag (exit 1 = command or flag absent: do not use it); if Node is not available or the script exits 4, open the section file.
 
 > **Legacy design system**: if the app is on design system v1.x or v2.0 (README reference — see `/electron-load-project` step 5), new UI follows the app's own conventions (its `tokens.css`/`styles.css` and existing components), not the framework's v2.1 `design-system.md`. Never mix the two in one app; the upgrade path for a v1.x app is `/electron-migrate-design`, on request (none is provided for v2.0).
 
@@ -91,16 +91,16 @@ Write the design entry of the feature, `### F<n> - <feature name>` (next free nu
 
 ## Step 4 - Feature plan
 
-Write `docs/plans/NNN-feature-<slug>.md` (next global number, `@rules/plan.md` § 1) with the maintenance skeleton of `@rules/plan.md` § 6: `Scope` = the validated diff and `05-solution-design.md` § 2 `F<n>`; `Changelog line` = the `### Added` line (plus `### Changed` if it alters existing behavior, `**BREAKING:**` if backward-incompatible). One parent task for the feature, sub-tasks in work-order form (`@rules/plan.md` § 4), following the layers:
+Write `docs/plans/NNN-feature-<slug>.md` (next global number, `@references/rules/plan.md` § 1) with the maintenance skeleton of `@references/rules/plan.md` § 6: `Scope` = the validated diff and `05-solution-design.md` § 2 `F<n>`; `Changelog line` = the `### Added` line (plus `### Changed` if it alters existing behavior, `**BREAKING:**` if backward-incompatible). One parent task for the feature, sub-tasks in work-order form (`@references/rules/plan.md` § 4), following the layers:
 
 - Model: business logic / data access; named errors (`models/errors.ts`). DB migration needed → increment `DB_SCHEMA_VERSION`, add a `MIGRATIONS` entry in `src/main/models/migrations.ts`.
-- IPC channel: declaration in `src/shared/ipc-channels.ts`, the `ipcMain.handle` in the controller with **input validation** (`@rules/security.md`), `IpcResult<T>` returned.
+- IPC channel: declaration in `src/shared/ipc-channels.ts`, the `ipcMain.handle` in the controller with **input validation** (`@references/rules/security.md`), `IpcResult<T>` returned.
 - Preload: one named function mapping the channel; the `WindowApi` interface in `src/shared/types.ts`.
 - View: `window.api.x()`, `result.ok` handled, toast on error; `className` + tokens only (new visual values → tokens in `tokens.css`).
 - New user-facing strings → i18n (`fr.json` + `en.json`) or the `LABELS` object if i18n off.
 - Tests (if Q4 = Yes): last sub-task.
 
-Every `Apply` line cites the rule sections among `@rules/mvc.md`, `@rules/css.md`, `@rules/errors.md`, `@rules/config.md`, `@rules/security.md`, `@rules/logging.md`, `@rules/db.md` (if DB), `@rules/sf-cli.md` (if the Salesforce CLI integration is on), `@rules/tests.md`, `design-system.md` / `layout.md` for UI. No sub-task outside the validated diff.
+Every `Apply` line cites the rule sections among `@references/rules/mvc.md`, `@references/rules/css.md`, `@references/rules/errors.md`, `@references/rules/config.md`, `@references/rules/security.md`, `@references/rules/logging.md`, `@references/rules/db.md` (if DB), `@references/rules/sf-cli.md` (if the Salesforce CLI integration is on), `@references/rules/tests.md`, `design-system.md` / `layout.md` for UI. No sub-task outside the validated diff.
 
 Announce the plan (task, sub-tasks, path), then → Validation 2/2 required (plan) with `AskUserQuestion`: `Validate the plan (recommended)` / `Adjust`. A change to the diff or the design goes back to validation 1/2. Once validated, set `Status: validated`.
 
@@ -110,7 +110,7 @@ Announce `Task 1/[total] - [title]` (in the user's language) and call the `elect
 
 ## Step 5b — Changelog entry
 
-After the plan is `done`, append its `Changelog line` under `## [Unreleased]` in `docs/release/CHANGELOG.md` (`@rules/versioning.md`) - **in English**, no version bump:
+After the plan is `done`, append its `Changelog line` under `## [Unreleased]` in `docs/release/CHANGELOG.md` (`@references/rules/versioning.md`) - **in English**, no version bump:
 
 - `### Added` — the new capability, one concise line (add a `### Changed` line too if it alters existing behavior).
 - If the change is backward-incompatible, mark it `**BREAKING:**` (drives a MAJOR at release).
@@ -120,23 +120,23 @@ Do **not** bump the version — that happens at `/electron-release`. Mention it 
 
 ## Step 6 — Anomaly
 
-If the user reports an anomaly after delivery, apply the `@rules/mvc.md` cleanup protocol then offer `/electron-save-memory`.
+If the user reports an anomaly after delivery, apply the `@references/rules/mvc.md` cleanup protocol then offer `/electron-save-memory`.
 
 ## Anti-patterns — what NOT to do
 
 - **Do not** write application code yourself: every source file comes from an executor call on a plan sub-task.
 - **Do not** put in the plan anything not listed in the validated diff, or improve adjacent code (that is `/electron-refactor-code`, on request).
 - **Do not** add an IPC channel without declaring it in `ipc-channels.ts`, validating the payload in the controller, and aligning `WindowApi`.
-- **Do not** expose raw `ipcRenderer`/Node through the preload, or weaken `webPreferences`/CSP — `@rules/security.md` is non-negotiable.
+- **Do not** expose raw `ipcRenderer`/Node through the preload, or weaken `webPreferences`/CSP — `@references/rules/security.md` is non-negotiable.
 - **Do not** put business logic in a controller or view, or access Node from the renderer.
-- **Do not** call `sf` outside `src/main/models/sf-cli.ts` (no `spawn` in a controller/view, no renderer spawn) or invent a command/flag not in `sf-cli-reference/` — see @rules/sf-cli.md.
+- **Do not** call `sf` outside `src/main/models/sf-cli.ts` (no `spawn` in a controller/view, no renderer spawn) or invent a command/flag not in `sf-cli-reference/` — see @references/rules/sf-cli.md.
 - **Do not** introduce a library or remote resource not validated in Phase 1 without the deviation protocol.
 - **Do not** hardcode a string (i18n) or a visual value (tokens).
 - **Do not** exceed the contract silently — the diff + validation IS the protocol.
 
 ## Verification
 
-Once the executor reports the last task `done`, apply `@rules/verification.md` (full §A + end-of-plan §B - a failing check is blocking, fixed by a new plan sub-task; security checks are not optional). Key points: all created/modified files match the validated diff and the design entry; IPC channels consistent end-to-end (`ipc-channels.ts` ↔ handler ↔ preload ↔ `WindowApi` ↔ renderer calls); no import regression (existing files stay functional); if tests, `npm test` exit 0 on the **whole** project. Then set `Status: done` in the plan and apply `@rules/readme.md` - regenerate the README if the change touched a README-documented aspect.
+Once the executor reports the last task `done`, apply `@references/rules/verification.md` (full §A + end-of-plan §B - a failing check is blocking, fixed by a new plan sub-task; security checks are not optional). Key points: all created/modified files match the validated diff and the design entry; IPC channels consistent end-to-end (`ipc-channels.ts` ↔ handler ↔ preload ↔ `WindowApi` ↔ renderer calls); no import regression (existing files stay functional); if tests, `npm test` exit 0 on the **whole** project. Before the §B read-through, run `node "${CLAUDE_SKILL_DIR}/../../scripts/static-checks.mjs" <project-root>`: each `[point] file:line` finding is a discrepancy unless it is a tolerated case of `@references/rules/verification.md` §B, which stays judged by reading; exit 0 clears only the pattern-searched points, not §B. If Node is not available or the script exits 4, do the read-through alone. Then set `Status: done` in the plan and apply `@references/rules/readme.md` - regenerate the README if the change touched a README-documented aspect.
 
 ## When the user asks something adjacent
 

@@ -13,7 +13,7 @@
 - `<slug>`: kebab-case ASCII, no accents, from the plan title (e.g. `export-csv`).
 - `000` is reserved for the creation plan, unique per app: `000-create-<app-slug>.md`, `<app-slug>` = the app name in kebab-case. It is frozen once every box is ticked; only an explicit user request starts a new creation cycle.
 - The status lives in the plan header, never in the file name: S0, the changelog and the solution design link to plans by name.
-- `docs/plans/` is covered by the `docs/*` rule of `.gitignore` (`@rules/config.md` § `.gitignore`), like the specs. Do not add a negation for it.
+- `docs/plans/` is covered by the `docs/*` rule of `.gitignore` (`@references/rules/config.md` § `.gitignore`), like the specs. Do not add a negation for it.
 
 ## 2. Roles
 
@@ -39,7 +39,7 @@ Updated: YYYY-MM-DD
 - [ ] T1.1 <sub-task title>
   - Files: `<path>`, `<path>`
   - Implement: <what, with the signatures copied from the design>
-  - Apply: `@rules/<file>.md` § <heading>, ...
+  - Apply: `@references/rules/<file>.md` § <heading>, ...
   - Done when: `verification.md` §B items <n>, <n>; <specific check if any>
 
 ## Blocked
@@ -55,7 +55,7 @@ Each sub-task is a self-sufficient work order. The executor reads it, the design
 
 - **Files**: exact paths, each present in the contract tree (`04-architect.md` § 1). A file absent from the contract is a contract deviation, decided by the architect before the plan is validated, never by the executor.
 - **Implement**: what to write, precise enough to leave no choice: public signatures, IPC channel names, payload shapes and their validation, error cases and the toast each one raises, copied or referenced from `05-solution-design.md` (§ 1 for app-wide design, § 2 `F<n>` for a feature). Forbidden wording: "as needed", "etc.", "handle errors" without naming them, "choose a suitable...".
-- **Apply**: the rule sections that govern this change, cited by file and heading (e.g. `@rules/errors.md` § IPC result contract, `@rules/security.md` § 3. IPC input validation). When an official standard governs the change, `Apply` also cites its entry, `standards/<file>.md` § `<ID>` (catalog: `standards/INDEX.md`); the rule wins over the entry. The executor loads only these sections and entries, plus the always-on reminders of section 5.
+- **Apply**: the rule sections that govern this change, cited by file and heading (e.g. `@references/rules/errors.md` § IPC result contract, `@references/rules/security.md` § 3. IPC input validation). When an official standard governs the change, `Apply` also cites its entry, `standards/<file>.md` § `<ID>` (catalog: `standards/INDEX.md`); the rule wins over the entry. A UI change also cites the `design-system.md` and `layout.md` sections it follows (e.g. `layout.md` § 8 Data table for a view with a data table). The executor loads only these sections and entries, plus the always-on reminders of section 5.
 - **Done when**: the `verification.md` §B items to read through for this sub-task, plus any specific check (e.g. "channel declared in `ipc-channels.ts` and exposed in the preload").
 - Size: one coherent change, usually 1 to 3 files. A sub-task never spans two features.
 
@@ -63,13 +63,13 @@ Each sub-task is a self-sufficient work order. The executor reads it, the design
 
 Derived by `/electron-p4-architect` from the validated contract and solution design. Task order:
 
-1. **T1 - Foundations**: `package.json` (every dependency of the contract, the mandatory scripts of `@rules/config.md` § `package.json`, `postinstall`), `tsconfig.json`, `tsconfig.node.json`, `tsconfig.web.json`, ESLint and Prettier configs, `scripts/ensure-electron.cjs` (`@rules/config.md` § Postinstall), `.gitignore` (`@rules/config.md` § `.gitignore`), `electron-builder.yml` if packaging (`@rules/config.md` § Windows packaging), `vitest.config.ts` if tests (`@rules/tests.md`), application icon copied to `resources/icon.ico` if a `.ico` path is recorded in `01-scoping.md` or was given in Phase 3 (shell copy `Copy-Item -LiteralPath <path> -Destination resources/icon.ico`, never `Write`: binary file; not found = default icon, noted for the README), then `npm install`. No source file yet: T1 is done when `npm install` exits 0.
-2. **T2 - Application core**: `src/shared/` (`config.ts`, `types.ts` with the `WindowApi` interface, `ipc-channels.ts`), `src/main/logger.ts`, `src/main/models/errors.ts`, `db.ts` and `migrations.ts` if DB, preferences model and controller, `src/main/controllers/index.ts`, `src/preload/`, `src/main/index.ts` with the strict init order of `@rules/mvc.md` § Main entry init order, renderer entries (`index.html`, `main.tsx`, `App.tsx` with the Error Boundary), the composition shell retained in `03-surfaces.md`, `tokens.css` and `styles.css` base rules, i18n if enabled, `electron.vite.config.ts`. After T2 the app starts with an empty shell.
-3. **Option tasks**, each its own parent task when on: Salesforce CLI (`sf-cli.ts`, `org.controller.ts`, `sf:org:*` channels, preload methods, `OrgView`, `@rules/sf-cli.md`), splash screen (`@rules/splash.md`, second build entry).
-4. **One task per feature** of `05-solution-design.md` § 2, end to end, in dependency order, Must before Should before Could. Sub-tasks follow the layers: model, then controller + channels + preload + `WindowApi`, then view + hook + styles, then tests of the feature if tests are on (`@rules/tests.md`, mapping of `04-architect.md` § 4). A feature task adds to the shared files (`ipc-channels.ts`, `types.ts`, preload) without rewriting what an earlier task delivered.
-5. **Seed task** if DB ≠ none: `scripts/seed.ts` and its `package.json` script (`@rules/db.md`).
+1. **T1 - Foundations**: `package.json` (every dependency of the contract, the mandatory scripts of `@references/rules/config.md` § `package.json`, `postinstall`), `tsconfig.json`, `tsconfig.node.json`, `tsconfig.web.json`, ESLint and Prettier configs, `scripts/ensure-electron.cjs` (`@references/rules/config.md` § Postinstall), `.gitignore` (`@references/rules/config.md` § `.gitignore`), `electron-builder.yml` if packaging (`@references/rules/config.md` § Windows packaging), `vitest.config.ts` if tests (`@references/rules/tests.md`), application icon copied to `resources/icon.ico` if a `.ico` path is recorded in `01-scoping.md` or was given in Phase 3 (shell copy `Copy-Item -LiteralPath <path> -Destination resources/icon.ico`, never `Write`: binary file; not found = default icon, noted for the README), then `npm install`. No source file yet: T1 is done when `npm install` exits 0.
+2. **T2 - Application core**: `src/shared/` (`config.ts`, `types.ts` with the `WindowApi` interface, `ipc-channels.ts`), `src/main/logger.ts`, `src/main/models/errors.ts`, `db.ts` and `migrations.ts` if DB, preferences model and controller, `src/main/controllers/index.ts`, `src/preload/`, `src/main/index.ts` with the strict init order of `@references/rules/mvc.md` § Main entry init order, renderer entries (`index.html`, `main.tsx`, `App.tsx` with the Error Boundary), the composition shell retained in `03-surfaces.md`, `tokens.css` and `styles.css` base rules, i18n if enabled, `electron.vite.config.ts`. After T2 the app starts with an empty shell.
+3. **Option tasks**, each its own parent task when on: Salesforce CLI (`sf-cli.ts`, `org.controller.ts`, `sf:org:*` channels, preload methods, `OrgView`, `@references/rules/sf-cli.md`), splash screen (`@references/rules/splash.md`, second build entry).
+4. **One task per feature** of `05-solution-design.md` § 2, end to end, in dependency order, Must before Should before Could. Sub-tasks follow the layers: model, then controller + channels + preload + `WindowApi`, then view + hook + styles, then tests of the feature if tests are on (`@references/rules/tests.md`, mapping of `04-architect.md` § 4). A feature task adds to the shared files (`ipc-channels.ts`, `types.ts`, preload) without rewriting what an earlier task delivered.
+5. **Seed task** if DB ≠ none: `scripts/seed.ts` and its `package.json` script (`@references/rules/db.md`).
 
-Each parent task from T2 on leaves the project compilable: `npm run typecheck` and `npm run lint` pass at its end (quick verification, `@rules/verification.md` §A). The delivery files (README, generated `CLAUDE.md`, `docs/release/CHANGELOG.md`, `.claude/settings.json`, S0) are written by `/electron-p5-development` after the last task, outside the plan.
+Each parent task from T2 on leaves the project compilable: `npm run typecheck` and `npm run lint` pass at its end (quick verification, `@references/rules/verification.md` §A). The delivery files (README, generated `CLAUDE.md`, `docs/release/CHANGELOG.md`, `.claude/settings.json`, S0) are written by `/electron-p5-development` after the last task, outside the plan.
 
 Always-on reminders the executor applies to every sub-task, without citation: TypeScript strict, no `any` without justification, TSDoc on classes and public API, no `// TODO` or placeholder, no hardcoded visual value in TS/TSX, no library outside the contract.
 
@@ -95,7 +95,7 @@ Updated: YYYY-MM-DD
 ```
 
 - **Scope**: `feature` = the validated contract diff and the new design entry `05-solution-design.md` § 2 `F<n>`; `fix` = symptom and root cause; `refactor` = findings and the promise that behavior does not change.
-- **Changelog line**: the `[Unreleased]` category and the line the caller adds to `docs/release/CHANGELOG.md` (`@rules/versioning.md`).
+- **Changelog line**: the `[Unreleased]` category and the line the caller adds to `docs/release/CHANGELOG.md` (`@references/rules/versioning.md`).
 - **Reduced skeleton** for a very small fix (one file, no contract or design change): header, then four lines `Symptom`, `Cause`, `Fix`, `Verification`, one sub-task `T1.1`, and `## Blocked`.
 
 ## 7. Ticking
@@ -120,4 +120,4 @@ Resume: a plan with status `in-progress` or `blocked` restarts at its first unti
 
 ## Integrity verification
 
-Detailed in `@rules/verification.md`. Key points: the plan exists in `docs/plans/` under the naming of section 1, its status is `done` at delivery, and every delivered file traces to a ticked sub-task.
+Detailed in `@references/rules/verification.md`. Key points: the plan exists in `docs/plans/` under the naming of section 1, its status is `done` at delivery, and every delivered file traces to a ticked sub-task.

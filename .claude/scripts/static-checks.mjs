@@ -86,7 +86,8 @@ try {
 } catch {
   add("15", "docs/release/CHANGELOG.md", 0, "version file or changelog is unreadable");
 }
-if (new Set(Object.values(ver)).size > 1) add("15", "(versions)", 0, `versions differ: ${JSON.stringify(ver)}`);
+if (Object.values(ver).some((v) => v === undefined) || new Set(Object.values(ver)).size > 1)
+  add("15", "(versions)", 0, `versions differ or are missing: ${JSON.stringify(ver)}`);
 
 // Point 16: .gitignore
 const gi = join(root, ".gitignore");

@@ -25,7 +25,7 @@ A short report in the user's language stating what passed, with command output a
 
 ## Steps
 
-1. **Apply `@rules/verification.md §A`** in order:
+1. **Apply `@references/rules/verification.md §A`** in order. Run it with `node "${CLAUDE_SKILL_DIR}/../../scripts/run-verification.mjs" <project-root>` (add `--dist` when packaging is requested): it runs the commands below, stops at the first failure and prints a command / status / duration table, then the first error lines of the failing command (exit 0 all green, 1 a command failed). If Node is not available or the script exits 4, run the commands by hand:
 
    ```
    npm install                  # + postinstall (ensure-electron.cjs)
@@ -37,17 +37,17 @@ A short report in the user's language stating what passed, with command output a
 
    - better-sqlite3 present → `npx electron-builder install-app-deps` after install.
    - `Error: Electron uninstall` → `npm run postinstall`.
-   - If the Salesforce CLI integration is on, the static read-through (`@rules/verification.md §B`) confirms every `sf` call goes through `src/main/models/sf-cli.ts` via `cross-spawn` (args array, no renderer spawn). Tests never spawn the real `sf` — the runner is mocked (`@rules/tests.md`).
+   - If the Salesforce CLI integration is on, the static read-through (`@references/rules/verification.md §B`) confirms every `sf` call goes through `src/main/models/sf-cli.ts` via `cross-spawn` (args array, no renderer spawn). Tests never spawn the real `sf` — the runner is mocked (`@references/rules/tests.md`).
 
 2. **Capture output**. A non-zero exit or any reported error is a failure — quote the relevant lines.
 3. **Report** (in the user's language): which commands passed, with proof. On failure: name the command, the `file:line`, and hand off to `/electron-fix-issue` for the root cause (do not patch here unless the user asks).
-4. If the **Node/npm environment is not available**: say so plainly, do the static read-through (`@rules/verification.md §B`), and list the exact commands the user must run themselves. Never claim a clean typecheck you could not execute.
+4. If the **Node/npm environment is not available**: say so plainly, do the static read-through (`@references/rules/verification.md §B`), and list the exact commands the user must run themselves. Never claim a clean typecheck you could not execute.
 
 ## Test creation policy
 
 - Tests are opt-in at Phase 1. If enabled, the suite (Vitest + Testing Library) was delivered by the tests sub-task of each feature task of the creation plan - run it (`npm test`).
 - **Do not create a test suite if the project has none** (Phase 1 tests = No). The default verification is typecheck + lint + build.
-- If the user **explicitly asks** to add tests later: follow `@rules/tests.md` (Vitest + `@testing-library/react` + jsdom, layer coverage, mocked model/DB and `window.api`). Confirm scope, then add the dev dependencies + `vitest.config.ts` + the `"test"` script.
+- If the user **explicitly asks** to add tests later: follow `@references/rules/tests.md` (Vitest + `@testing-library/react` + jsdom, layer coverage, mocked model/DB and `window.api`). Confirm scope, then add the dev dependencies + `vitest.config.ts` + the `"test"` script.
 
 ## Anti-patterns — what NOT to do
 

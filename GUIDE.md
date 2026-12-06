@@ -20,7 +20,7 @@ electron-app-generator/
     ├── sf-cli-reference/     # Catalogue commandes/flags sf v2 (chargé par section si intégration Salesforce)
     ├── agents/
     │   └── electron-executor.md  # Sous-agent Sonnet : exécute à la lettre une tâche d'un plan
-    ├── rules/
+    ├── references/rules/
     │   ├── plan.md           # Plans docs/plans/ : nommage, format, ordre de travail, cochage, arrêts, reprise
     │   ├── mvc.md            # main=Models · preload+IPC=Controllers · renderer=Views, ordre d'init, ordre de livraison
     │   ├── css.md            # Tokens CSS, thème data-theme, profondeur par le trait, nommage
@@ -70,7 +70,7 @@ electron-app-generator/
 | **Specs persistées**          | Phases 1→4 écrivent `docs/specs/01-scoping.md` … `05-solution-design.md` (dans la langue de l'utilisateur), puis le plan `docs/plans/000-create-<app>.md`. |
 | **Contrat = source de vérité**| `docs/specs/04-architect.md` relu par `/electron-load-project`, `/electron-show-contract`, `/electron-add-feature`, `/electron-refactor-code`. |
 | **Skills de maintenance**     | `electron-trace-feature`, `electron-add-feature`, `electron-fix-issue`, `electron-refactor-code`, `electron-migrate-design`, `electron-release`, `electron-run-tests` avec arbres de décision et anti-patterns. |
-| **Vérification exécutable**   | `rules/verification.md` : typecheck, lint, build — échec bloquant.              |
+| **Vérification exécutable**   | `references/rules/verification.md` : typecheck, lint, build — échec bloquant.              |
 | **Mémoire native**            | `/electron-save-memory` écrit dans la mémoire native Claude Code + `MEMORY.md`.            |
 
 ---
@@ -117,7 +117,7 @@ Fiche structurée, périmètre v1.0. Validation bloquante avant Phase 3. Écrit 
 
 Co-conception guidée. Questionnaire structurant (navigation horizontale ou verticale, organisation du contenu, formulaires et actions) appuyé sur le catalogue de patterns de `layout.md` §12 : topbar + onglets (défaut), sidebar verticale, barre de menus, master-detail. Puis proposition sur mesure, composition librement amendable, et questions de détail (position des onglets, drawer/modale, 6 positions de toasts, splash screen). Validation bloquante. Écrit `docs/specs/03-surfaces.md`.
 
-> **Splash screen (opt-in)** : question Oui/Non (Oui recommandé). Si Oui, fenêtre de démarrage sans cadre affichée jusqu'à ce que la fenêtre principale soit prête, suivant le design system (flat, palette, dark mode). Elle affiche l'icône de l'app si définie (Phase 1) ; sinon, un chemin d'icône optionnel est demandé en Phase 3, à défaut le splash montre le nom de l'app. Durée minimale d'affichage configurable (`SPLASH_MIN_DURATION_MS`). Détail : `rules/splash.md`.
+> **Splash screen (opt-in)** : question Oui/Non (Oui recommandé). Si Oui, fenêtre de démarrage sans cadre affichée jusqu'à ce que la fenêtre principale soit prête, suivant le design system (flat, palette, dark mode). Elle affiche l'icône de l'app si définie (Phase 1) ; sinon, un chemin d'icône optionnel est demandé en Phase 3, à défaut le splash montre le nom de l'app. Durée minimale d'affichage configurable (`SPLASH_MIN_DURATION_MS`). Détail : `references/rules/splash.md`.
 
 ### Phase 4 — Architect
 
@@ -166,7 +166,7 @@ Claude lit `docs/specs/04-architect.md` (priorité), sinon le README, sinon le c
 
 ## Vérification exécutable
 
-`rules/verification.md` est la source unique. Commandes (échec bloquant quand l'environnement le permet) :
+`references/rules/verification.md` est la source unique. Commandes (échec bloquant quand l'environnement le permet) :
 
 ```bash
 npm install                  # + postinstall ensure-electron.cjs
@@ -185,7 +185,7 @@ npm run dist                 # packaging — si activé (Phase 1) ou sur demande
 
 ## Sécurité
 
-`rules/security.md` est non négociable et appliqué à 100% : `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, CSP stricte, validation de toute entrée IPC côté main, preload à surface minimale (fonctions nommées uniquement), zéro ressource distante. `/electron-fix-issue` et `/electron-add-feature` y renvoient systématiquement.
+`references/rules/security.md` est non négociable et appliqué à 100% : `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, CSP stricte, validation de toute entrée IPC côté main, preload à surface minimale (fonctions nommées uniquement), zéro ressource distante. `/electron-fix-issue` et `/electron-add-feature` y renvoient systématiquement.
 
 ---
 
@@ -246,14 +246,14 @@ mon-app/
 
 ### Versioning & changelog
 
-Chaque app générée porte une version SemVer et un changelog `docs/release/CHANGELOG.md` (format Keep a Changelog, rédigé en anglais). Les skills de maintenance (`add-feature`, `fix-issue`, `refactor-code`, `migrate-design`) accumulent leurs entrées sous `## [Unreleased]` ; `/electron-release` les fige en un bloc de version daté et incrémente la source de version (`package.json` + le miroir `src/shared/config.ts` `APP_VERSION`). La version n'est jamais incrémentée en silence. Voir `rules/versioning.md`.
+Chaque app générée porte une version SemVer et un changelog `docs/release/CHANGELOG.md` (format Keep a Changelog, rédigé en anglais). Les skills de maintenance (`add-feature`, `fix-issue`, `refactor-code`, `migrate-design`) accumulent leurs entrées sous `## [Unreleased]` ; `/electron-release` les fige en un bloc de version daté et incrémente la source de version (`package.json` + le miroir `src/shared/config.ts` `APP_VERSION`). La version n'est jamais incrémentée en silence. Voir `references/rules/versioning.md`.
 
 ---
 
 ## Points de vigilance
 
 - `.claude/design-system.md` et `.claude/layout.md` sont la **source de vérité unique** — ne pas les dupliquer. La composition portée par `layout.md` est un défaut modifiable (retenue validée en Phase 3) ; le skin de `design-system.md` reste contraignant.
-- Sécurité Electron (`.claude/rules/security.md`) non négociable — jamais affaiblie, même temporairement.
+- Sécurité Electron (`.claude/references/rules/security.md`) non négociable — jamais affaiblie, même temporairement.
 - Les canaux IPC sont centralisés dans `src/shared/ipc-channels.ts` — zéro chaîne de canal en dur ailleurs.
 - Le contrat (`docs/specs/04-architect.md`) est verrouillé. Tout changement structurel passe par `/electron-add-feature` ou le protocole de déclaration d'écart.
 - `/electron-load-project`, `/electron-generate-readme`, `/electron-add-feature`, `/electron-trace-feature`, `/electron-fix-issue`, `/electron-refactor-code`, `/electron-migrate-design`, `/electron-release`, `/electron-run-tests` s'invoquent depuis la racine du projet cible.

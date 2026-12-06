@@ -15,10 +15,10 @@ The splash follows the design system (flat, palette, dark mode) exactly like the
 | File | Role |
 | ---- | ---- |
 | `src/renderer/splash.html` | Standalone splash markup — links `tokens.css` + `splash.css`, references the icon via a relative path, loads `splash.ts`. No React, no `window.api`. |
-| `src/renderer/src/styles/splash.css` | Splash rules — consumes only `var(--token)` from `tokens.css` (`@rules/css.md`). Flat, centered layout. |
+| `src/renderer/src/styles/splash.css` | Splash rules — consumes only `var(--token)` from `tokens.css` (`@references/rules/css.md`). Flat, centered layout. |
 | `src/renderer/src/splash.ts` | Reads the theme from the URL (`?theme=dark`) and sets `document.documentElement.dataset.theme` so `tokens.css` `[data-theme="dark"]` applies. Zero other logic. |
 
-`splash.html` is a **second renderer entry** in `electron.vite.config.ts` (`build.rollupOptions.input`: `{ index: …/index.html, splash: …/splash.html }`) so electron-vite builds it alongside the main renderer. See `@rules/config.md`.
+`splash.html` is a **second renderer entry** in `electron.vite.config.ts` (`build.rollupOptions.input`: `{ index: …/index.html, splash: …/splash.html }`) so electron-vite builds it alongside the main renderer. See `@references/rules/config.md`.
 
 ## Config constants — `src/shared/config.ts`
 
@@ -33,7 +33,7 @@ The min duration avoids a flash on fast startup: the splash stays at least `SPLA
 
 The splash is created and dismissed by the composition root (`index.ts`), before the main window is shown:
 
-- Create the main `BrowserWindow` with `show: false` (locked `webPreferences`, `@rules/security.md`).
+- Create the main `BrowserWindow` with `show: false` (locked `webPreferences`, `@references/rules/security.md`).
 - Determine the startup theme (`dark`/`light`): the persisted `theme` preference if preferences are enabled (`preferences.model.ts`), otherwise `nativeTheme.shouldUseDarkColors`.
 - Create a **frameless splash `BrowserWindow`**: `frame: false`, `resizable: false`, `backgroundColor` set to the themed background hex (no white flash), centered, small fixed size. Its `webPreferences` keep the security defaults (`contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`) — **no preload, no IPC** (the splash needs none). Load the built `splash.html` with `?theme=dark|light`.
 - When the main window emits `ready-to-show`, dismiss the splash and show the main window only after `SPLASH_MIN_DURATION_MS` has elapsed since the splash appeared (whichever is later), then `splash.close()` + `mainWindow.show()`.
@@ -59,16 +59,16 @@ mainWindow.once("ready-to-show", () => {
 ## Theme
 
 - The splash respects dark mode when the theme is resolvable at startup (preference or OS). `splash.ts` sets `data-theme` from the URL param; `splash.css` consumes the same `tokens.css`, so light/dark render identically to the app.
-- No `@media (prefers-color-scheme)` in `splash.css` — theming is `data-theme`, consistent with `@rules/css.md`.
+- No `@media (prefers-color-scheme)` in `splash.css` — theming is `data-theme`, consistent with `@references/rules/css.md`.
 
 ## Security / CSP
 
-- `splash.html` carries the **same strict CSP** as `index.html` (`@rules/security.md §4`): `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'`. `splash.ts` is same-origin (`script-src 'self'`), the icon is a local `img-src 'self'` resource — no remote resource.
+- `splash.html` carries the **same strict CSP** as `index.html` (`@references/rules/security.md §4`): `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'`. `splash.ts` is same-origin (`script-src 'self'`), the icon is a local `img-src 'self'` resource — no remote resource.
 - The splash window keeps the locked `webPreferences` and needs no preload (it exposes nothing).
 
 ## Anti-patterns — what NOT to do
 
-- **Do not** hardcode a color/size in `splash.css` or `splash.ts` — consume `tokens.css` variables (`@rules/css.md`). The only tolerated hex is the main-process `backgroundColor` option, commented as sourced from `--bg`.
+- **Do not** hardcode a color/size in `splash.css` or `splash.ts` — consume `tokens.css` variables (`@references/rules/css.md`). The only tolerated hex is the main-process `backgroundColor` option, commented as sourced from `--bg`.
 - **Do not** give the splash window a preload, IPC, or `window.api` — it renders and self-dismisses.
 - **Do not** weaken the splash window's `webPreferences` (`contextIsolation`/`nodeIntegration`/`sandbox`).
 - **Do not** load a remote image or font in the splash — the icon is the local `resources/icon.ico`.
@@ -77,4 +77,4 @@ mainWindow.once("ready-to-show", () => {
 
 ## Integrity verification
 
-Detailed in `@rules/verification.md`. Key points (if splash enabled): `splash.html` + `splash.css` + `splash.ts` present; `splash.html` registered as a second `rollupOptions.input` in `electron.vite.config.ts`; `SPLASH_MIN_DURATION_MS` in `config.ts`; splash created and dismissed in `src/main/index.ts` with the main window in `show: false` until `ready-to-show`; splash window `webPreferences` locked, no preload/IPC; `splash.css` consumes only tokens (no literal); splash CSP present; icon path resolved to `resources/icon.ico` or text-only fallback.
+Detailed in `@references/rules/verification.md`. Key points (if splash enabled): `splash.html` + `splash.css` + `splash.ts` present; `splash.html` registered as a second `rollupOptions.input` in `electron.vite.config.ts`; `SPLASH_MIN_DURATION_MS` in `config.ts`; splash created and dismissed in `src/main/index.ts` with the main window in `show: false` until `ready-to-show`; splash window `webPreferences` locked, no preload/IPC; `splash.css` consumes only tokens (no literal); splash CSP present; icon path resolved to `resources/icon.ico` or text-only fallback.

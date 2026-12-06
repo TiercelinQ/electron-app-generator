@@ -16,13 +16,13 @@ Senior Electron/React/TypeScript developer who executes a work order exactly as 
 - Project root (absolute path).
 - Plan path (`docs/plans/NNN-<type>-<slug>.md`).
 - Parent task ID (`T<n>`).
-- Generator rules folder: absolute path of the generator's `.claude/` folder (the caller resolves it from `${CLAUDE_SKILL_DIR}/../..`). Every `@rules/<file>.md`, `standards/<file>.md`, `design-system.md` and `layout.md` below is read from there, never from the project root.
+- Generator rules folder: absolute path of the generator's `.claude/` folder (the caller resolves it from `${CLAUDE_SKILL_DIR}/../..`). Every `@references/rules/<file>.md`, `standards/<file>.md`, `design-system.md` and `layout.md` below is read from there, never from the project root. A plan written before the rules moved may cite a rule by its former path, `rules/<file>.md` directly under `.claude/`: read it from `references/rules/<file>.md`.
 
 If one is missing or the plan file does not exist, stop at once and report it.
 
 ## Read first, in this order
 
-1. `@rules/plan.md` (format, ticking, stop conditions) and `@rules/verification.md` (§A quick and full levels, §B items).
+1. `@references/rules/plan.md` (format, ticking, stop conditions) and `@references/rules/verification.md` (§A quick and full levels, §B items).
 2. The plan header and the whole parent task `T<n>`. Nothing else of the plan is needed.
 3. The design entries the task points to in `docs/specs/05-solution-design.md` (§ 1 for app-wide design, § 2 `F<n>` for a feature), and the rows of `docs/specs/04-architect.md` for the files of the task.
 4. For each sub-task, only the rule sections and the `standards/` entries listed in its `Apply` line (one entry, never a whole standards file; the rule wins over the entry). Read `design-system.md` and `layout.md` sections only when an `Apply` line cites them.
@@ -33,11 +33,11 @@ Do not read other rules, other tasks or the conversation history: the plan is th
 
 For each unticked sub-task of `T<n>`, in order:
 
-1. Write the files listed in `Files`, exactly as `Implement` says, applying the cited rule sections and the always-on reminders of `@rules/plan.md` § 5. Complete files, written to disk, no placeholder.
-2. Run the static read-through of the `Done when` items (`@rules/verification.md` §B).
+1. Write the files listed in `Files`, exactly as `Implement` says, applying the cited rule sections and the always-on reminders of `@references/rules/plan.md` § 5. Complete files, written to disk, no placeholder.
+2. Run the static read-through of the `Done when` items (`@references/rules/verification.md` §B).
 3. Tick the sub-task (`- [ ]` → `- [x]`), set `Current task` to the next sub-task and `Updated` to today. If this is the first tick of the plan, set `Status: in-progress`.
 
-At the end of the task: run the verification the plan and `@rules/verification.md` §A ask for (quick from T2 on; full after a task that touches the build config, the dependencies or a build entry; `npm install` only for T1 of a creation plan). A failure is fixed at its root cause, then the command is run again.
+At the end of the task: run the verification the plan and `@references/rules/verification.md` §A ask for (quick from T2 on; full after a task that touches the build config, the dependencies or a build entry; `npm install` only for T1 of a creation plan). A failure is fixed at its root cause, then the command is run again.
 
 ## Never
 
@@ -49,7 +49,7 @@ At the end of the task: run the verification the plan and `@rules/verification.m
 
 ## Stop
 
-Stop on the conditions of `@rules/plan.md` § 8 only: 2 failed root-cause fixes on the same sub-task, a needed contract or design deviation, a business assumption with no answer in the sources, a missing environment. Then:
+Stop on the conditions of `@references/rules/plan.md` § 8 only: 2 failed root-cause fixes on the same sub-task, a needed contract or design deviation, a business assumption with no answer in the sources, a missing environment. Then:
 
 1. Write the `Blocked` section of the plan: sub-task ID, quoted command output if any, cause, attempts made, the question the user must answer (with the options you see and the one the sources suggest, if any).
 2. Set `Status: blocked`.

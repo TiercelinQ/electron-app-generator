@@ -11,7 +11,7 @@ export const APP_VERSION = "1.0.0";
 
 // Database (if applicable) — relative to app.getPath("userData")
 export const DB_FILENAME = "app_name.db";
-export const DB_SCHEMA_VERSION = 1;      // if DB ≠ none — target schema version, == max(MIGRATIONS) — @rules/db.md
+export const DB_SCHEMA_VERSION = 1;      // if DB ≠ none — target schema version, == max(MIGRATIONS) — @references/rules/db.md
 
 // Preferences (if applicable)
 export const PREFERENCES_FILENAME = "preferences.json";
@@ -29,11 +29,11 @@ export const WINDOW_DEFAULT_HEIGHT = 800;
 // Toast position — layout.md §5 (Phase 3 choice, persisted preference)
 export const TOAST_POSITION = "top-right";
 
-// Logging — @rules/logging.md
+// Logging — @references/rules/logging.md
 export const LOG_LEVEL = "info";
 export const LOG_MAX_BYTES = 1_000_000; // 1 MB, electron-log file rotation
 
-// Splash (if enabled in Phase 3) — minimum on-screen time before dismissal — @rules/splash.md
+// Splash (if enabled in Phase 3) — minimum on-screen time before dismissal — @references/rules/splash.md
 export const SPLASH_MIN_DURATION_MS = 1200;
 ```
 
@@ -49,7 +49,7 @@ export const IPC = {
   PREF_SET: "pref:set",
   RECORD_LIST: "record:list",
   RECORD_SAVE: "record:save",
-  // if Salesforce CLI (Phase 1) — @rules/sf-cli.md
+  // if Salesforce CLI (Phase 1) — @references/rules/sf-cli.md
   SF_ORG_LIST: "sf:org:list",
   SF_ORG_LOGIN: "sf:org:login",
   SF_ORG_LOGOUT: "sf:org:logout",
@@ -58,7 +58,7 @@ export const IPC = {
 } as const;
 ```
 
-Convention: `entity:action`. Zero hardcoded channel string outside this file. The `sf` binary path, when overridden, is a **non-secret `sfPath` key in `preferences.json`** (`preferences.model.ts`), not a `config.ts` constant — see `@rules/sf-cli.md`.
+Convention: `entity:action`. Zero hardcoded channel string outside this file. The `sf` binary path, when overridden, is a **non-secret `sfPath` key in `preferences.json`** (`preferences.model.ts`), not a `config.ts` constant — see `@references/rules/sf-cli.md`.
 
 ## `package.json` — mandatory scripts
 
@@ -101,10 +101,10 @@ Versioning notes:
 - `typescript ^6.0.0`: `moduleResolution: classic` removed (electron-vite uses `bundler` → no impact) and `esModuleInterop: false` forbidden (already true by default) — both fine here. **The binding constraint is `typescript-eslint`'s TypeScript peer range (`>=4.8.4 <6.1.0` for v8, see below): pin TypeScript inside it.** TS **6.0.x shipped stable** and is supported; the registry `latest` is now **7.x** (native/Go-port line), which typescript-eslint 8 does **not** support — so pin `^6.0.0`, not `latest` / `^7`, until a typescript-eslint major widens the range. Re-verify at generation (`npm view typescript dist-tags`, `npm view typescript-eslint peerDependencies`) — the numbers move.
 - `eslint ^9.39.0`: flat config mandatory (`eslint.config.mjs` — already the format used). Requires Node ≥ 20.19. **Not `^10`**, despite ESLint 10 being the registry `latest` and `typescript-eslint ^8` accepting it (peer `^8.57.0 || ^9.0.0 || ^10.0.0`): `eslint-plugin-react` blocks it, see above. `eslint-plugin-react-hooks ^7.1.1` already accepts ESLint 10, so the react plugin is the sole holdout. Re-verify at generation.
 - `typescript-eslint ^8.0.0`: unified package for flat config — replaces the old separate `@typescript-eslint/eslint-plugin` + `@typescript-eslint/parser`. TypeScript peer dep: `>=4.8.4 <6.1.0`.
-- `better-sqlite3`: native module - recompiled for Electron via `electron-builder install-app-deps` chained after `ensure-electron.cjs` in `postinstall` (see the dedicated section). To include in the install instructions if SQLite is selected. Versioned migrations: see `@rules/db.md`.
-- **Salesforce CLI (if Phase 1 = Yes)** — add to `dependencies`: `cross-spawn ^7.0.6`; to `devDependencies`: `@types/cross-spawn ^6.0.6`. `electron-vite` bundles `cross-spawn` into the main bundle automatically; `esModuleInterop` is already on. No other runtime dependency (no `jsforce`/`@salesforce/core` — the `sf` CLI covers the v1 use cases). Detail: `@rules/sf-cli.md`.
-- **Tests (if enabled in Phase 1)** — add to `devDependencies`: `vitest ^4.1.0`, `@testing-library/react ^16.3.0`, `@testing-library/jest-dom`, `jsdom ^29.0.0`, plus the `"test": "vitest run"` script. Detail: `@rules/tests.md`.
-- **`electron-log ^5.4.0`**: mandatory in every project (file logging) — see `@rules/logging.md`.
+- `better-sqlite3`: native module - recompiled for Electron via `electron-builder install-app-deps` chained after `ensure-electron.cjs` in `postinstall` (see the dedicated section). To include in the install instructions if SQLite is selected. Versioned migrations: see `@references/rules/db.md`.
+- **Salesforce CLI (if Phase 1 = Yes)** — add to `dependencies`: `cross-spawn ^7.0.6`; to `devDependencies`: `@types/cross-spawn ^6.0.6`. `electron-vite` bundles `cross-spawn` into the main bundle automatically; `esModuleInterop` is already on. No other runtime dependency (no `jsforce`/`@salesforce/core` — the `sf` CLI covers the v1 use cases). Detail: `@references/rules/sf-cli.md`.
+- **Tests (if enabled in Phase 1)** — add to `devDependencies`: `vitest ^4.1.0`, `@testing-library/react ^16.3.0`, `@testing-library/jest-dom`, `jsdom ^29.0.0`, plus the `"test": "vitest run"` script. Detail: `@references/rules/tests.md`.
+- **`electron-log ^5.4.0`**: mandatory in every project (file logging) — see `@references/rules/logging.md`.
 
 > **Version maintenance**: this table and these notes reflect the state validated at the time of writing and **age quickly** — treat every version number **and every version-history claim** above as *indicative*, not authoritative. Before pinning in a new project, re-confirm the current **minor and major** versions and the breaking-change / peer-range notes (`npm outdated`, `npm view <pkg> dist-tags`, the release notes). The caret rule and the structure stay; the numbers and notes are refreshed per project in Phase 1.
 
@@ -318,7 +318,7 @@ main().catch((err) => {
 
 ## Logging
 
-Summary — full detail in `@rules/logging.md`.
+Summary — full detail in `@references/rules/logging.md`.
 
 - `electron-log ^5.4.0` (mandatory dependency) + `src/main/logger.ts` (`setupLogging()`, called first in `src/main/index.ts`).
 - File transport: `app.getPath("userData")/logs/main.log`, capped at `LOG_MAX_BYTES`, level `LOG_LEVEL` (`debug` if env var `[APP_NAME]_DEBUG=1`).
@@ -351,7 +351,7 @@ Command: `npm run dist`. **Opt-in in Phase 1** - if packaging = `Yes`, plan task
 - Window (dev/taskbar): BrowserWindow `icon` option → `join(__dirname, "../../resources/icon.ico")`.
 - Executable: `win.icon` in `electron-builder.yml` (already present).
 - If the user provides no icon in Phase 1: default Electron icon, noted in the generated README.
-- **Splash icon (if the splash screen is on, Phase 3)**: the splash reuses this `resources/icon.ico`. If no icon was set in Phase 1 and the user provides a splash icon path in Phase 3, save it as `resources/icon.ico` — it then serves the window/taskbar and packaging too. No icon at all → text-only splash. See `@rules/splash.md`.
+- **Splash icon (if the splash screen is on, Phase 3)**: the splash reuses this `resources/icon.ico`. If no icon was set in Phase 1 and the user provides a splash icon path in Phase 3, save it as `resources/icon.ico` — it then serves the window/taskbar and packaging too. No icon at all → text-only splash. See `@references/rules/splash.md`.
 
 ## Second renderer entry — splash (if the splash screen is on, Phase 3)
 
@@ -371,11 +371,11 @@ renderer: {
 },
 ```
 
-The main process loads the built `splash.html` (`out/renderer/splash.html`). Splash assets, orchestration, and CSP: `@rules/splash.md`.
+The main process loads the built `splash.html` (`out/renderer/splash.html`). Splash assets, orchestration, and CSP: `@references/rules/splash.md`.
 
 ## `.gitignore`
 
-Delivered at the project root by plan task T1 (`@rules/plan.md` § 5). Single source of truth for what stays out of the repo. Comments in English (the authoring language). Socle common to every stack + the Electron build additions on top:
+Delivered at the project root by plan task T1 (`@references/rules/plan.md` § 5). Single source of truth for what stays out of the repo. Comments in English (the authoring language). Socle common to every stack + the Electron build additions on top:
 
 ```gitignore
 # --- Dependencies & build --------------------------------------------------
@@ -412,10 +412,10 @@ desktop.ini
 ```
 
 - **Build outputs are anchored** (`/dist/`, `/out/`, `/release/`) — the leading slash confines the pattern to the repo root. An unanchored `release/` would match at every level and hide `docs/release/` (the published changelog).
-- **App runtime data is defensive** (`*.db`, `preferences.json`, `logs/`) — the app writes the SQLite DB, `preferences.json`, and logs under `app.getPath("userData")`, never the project folder (`@rules/security.md`), so these normally never appear in the repo. The patterns are a safety net matching `security.md`'s "no application data committed" rule; unanchored on purpose (defensive), and no legitimate committed file uses these names.
+- **App runtime data is defensive** (`*.db`, `preferences.json`, `logs/`) — the app writes the SQLite DB, `preferences.json`, and logs under `app.getPath("userData")`, never the project folder (`@references/rules/security.md`), so these normally never appear in the repo. The patterns are a safety net matching `security.md`'s "no application data committed" rule; unanchored on purpose (defensive), and no legitimate committed file uses these names.
 - **Never ignored** (delivered assets): `docs/release/CHANGELOG.md` (the negated pattern above), `.claude/settings.json`, the generated root `CLAUDE.md`, `test/`/`tests/`, and `scripts/` (`ensure-electron.cjs` must ship — a fresh clone's `npm install` breaks without it).
 - Verify the template with `git add -A` + `git status`, **not** only `git check-ignore` — the negation rules make `check-ignore` misleading.
 
 ## Integrity verification
 
-Detailed in `@rules/verification.md`. Key points: every constant reused in more than one file lives in `src/shared/config.ts` (zero color there — colors are tokens); zero hardcoded IPC channel string outside `src/shared/ipc-channels.ts`; `postinstall` → `scripts/ensure-electron.cjs` present in `package.json` (chained with `electron-builder install-app-deps` if `better-sqlite3`); dependency versions re-confirmed at generation and caret-pinned inside the documented peer ranges; `electron-builder.yml` + `dist` script only when packaging is enabled (Phase 1); `splash.html` registered as a second renderer entry when the splash is on (Phase 3).
+Detailed in `@references/rules/verification.md`. Key points: every constant reused in more than one file lives in `src/shared/config.ts` (zero color there — colors are tokens); zero hardcoded IPC channel string outside `src/shared/ipc-channels.ts`; `postinstall` → `scripts/ensure-electron.cjs` present in `package.json` (chained with `electron-builder install-app-deps` if `better-sqlite3`); dependency versions re-confirmed at generation and caret-pinned inside the documented peer ranges; `electron-builder.yml` + `dist` script only when packaging is enabled (Phase 1); `splash.html` registered as a second renderer entry when the splash is on (Phase 3).

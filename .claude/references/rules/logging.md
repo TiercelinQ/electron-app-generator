@@ -33,9 +33,9 @@ function debugEnabled(): boolean {
 }
 ```
 
-- Log file: `app.getPath("userData")/logs/main.log` (electron-log default) — never in the install folder (`@rules/security.md §6`).
+- Log file: `app.getPath("userData")/logs/main.log` (electron-log default) — never in the install folder (`@references/rules/security.md §6`).
 - Default electron-log format kept: `{y}-{m}-{d} {h}:{i}:{s}.{ms} [{level}] {text}` — enough for personal/pro desktop use.
-- `LOG_LEVEL` and `LOG_MAX_BYTES` live in `src/shared/config.ts` (`@rules/config.md`).
+- `LOG_LEVEL` and `LOG_MAX_BYTES` live in `src/shared/config.ts` (`@references/rules/config.md`).
 
 ---
 
@@ -64,7 +64,7 @@ Renderer (when needed): `import log from "electron-log/renderer"` — works once
 
 ### Errors always logged
 
-In `catch` blocks that do not re-throw (an `IpcResult` error is returned, a toast is shown), call `log.error(message, err)` so the stacktrace lands in the file. The global `uncaughtException` handler and the React Error Boundary path (`@rules/errors.md`) log through electron-log too.
+In `catch` blocks that do not re-throw (an `IpcResult` error is returned, a toast is shown), call `log.error(message, err)` so the stacktrace lands in the file. The global `uncaughtException` handler and the React Error Boundary path (`@references/rules/errors.md`) log through electron-log too.
 
 ---
 
@@ -89,4 +89,4 @@ log.info("Démarrage application");
 
 ## Integrity verification
 
-Detailed in `@rules/verification.md`. Key points: `src/main/logger.ts` present and conforming; `setupLogging()` called first in `src/main/index.ts`; `electron-log` in `dependencies`; no `console.log` in delivered `src/`; every non-re-throwing `catch` calls `log.error(...)`.
+Detailed in `@references/rules/verification.md`. Key points: `src/main/logger.ts` present and conforming; `setupLogging()` called first in `src/main/index.ts`; `electron-log` in `dependencies`; no `console.log` in delivered `src/`; every non-re-throwing `catch` calls `log.error(...)`.

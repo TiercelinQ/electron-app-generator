@@ -83,7 +83,7 @@ Compose the proposal from the retained pattern + the answers, adjusted to the va
 
 A component that needs a library not listed in `01-scoping.md` (charts, `layout.md §8`): propose it with `AskUserQuestion`; on acceptance record it in `docs/specs/01-scoping.md`, otherwise drop the component.
 
-> If the Salesforce CLI integration is on (Phase 1), present the **Org Manager** surface as a baseline: a view listing the orgs (connected/disconnected state, default org marked) with add / remove / reconnect / set-default / refresh actions, typically its own tab. Confirm its placement in the layout. See @rules/sf-cli.md.
+> If the Salesforce CLI integration is on (Phase 1), present the **Org Manager** surface as a baseline: a view listing the orgs (connected/disconnected state, default org marked) with add / remove / reconnect / set-default / refresh actions, typically its own tab. Confirm its placement in the layout. See @references/rules/sf-cli.md.
 
 ## 4. Detail questions — questions via `AskUserQuestion`
 
@@ -132,7 +132,7 @@ c. Content: `Single block` · `Several sections`
 
 Based on the answers, propose 2 suited layouts with a justified recommendation, then confirm before the synthesis.
 
-**Splash screen** (`AskUserQuestion`): `Yes` (recommended) · `No`. A frameless splash window shown at launch until the main window is ready, following the design system (flat, palette, dark mode). See @rules/splash.md.
+**Splash screen** (`AskUserQuestion`): `Yes` (recommended) · `No`. A frameless splash window shown at launch until the main window is ready, following the design system (flat, palette, dark mode). See @references/rules/splash.md.
 
 - **If `Yes` and no application icon was defined in Phase 1**: ask, as free-form text, for an **optional** `.ico` path to show on the splash - "Icon to display on the splash? (`.ico` path, or leave empty for text-only)". If the file is not found or is not a `.ico`, ask again. A provided file is saved as `resources/icon.ico`, becomes the app icon everywhere and is recorded in `docs/specs/01-scoping.md`; empty → text-only splash (app name). If the Phase 1 icon is already set, the splash reuses it (no extra question).
 

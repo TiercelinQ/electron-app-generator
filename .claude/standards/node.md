@@ -1,6 +1,6 @@
 # Node.js - official standards
 
-> Entries taken from the official Node.js API documentation. Cited by plan sub-tasks (`@rules/plan.md` § 4) as `standards/node.md` § `<ID>`; read the cited entry only, never the whole file. The rules win: when an entry says `Rule:`, apply the rule section, the entry only gives its official origin. Version and check date: `standards/INDEX.md`.
+> Entries taken from the official Node.js API documentation. Cited by plan sub-tasks (`@references/rules/plan.md` § 4) as `standards/node.md` § `<ID>`; read the cited entry only, never the whole file. The rules win: when an entry says `Rule:`, apply the rule section, the entry only gives its official origin. Version and check date: `standards/INDEX.md`.
 
 ### NODE-01 - Never pass unsanitized input to a shell
 
@@ -8,7 +8,7 @@
 
 - Source: https://nodejs.org/api/child_process.html#child_processexeccommand-options-callback
 - [vérif 2026-12-06]
-- Rule: `@rules/security.md` § 3b. Process execution (if Salesforce CLI or any external CLI)
+- Rule: `@references/rules/security.md` § 3b. Process execution (if Salesforce CLI or any external CLI)
 
 ### NODE-02 - Spawn without a shell, arguments as an array
 
@@ -16,7 +16,7 @@
 
 - Source: https://nodejs.org/api/child_process.html#child_processexecfilefile-args-options-callback
 - [vérif 2026-12-06]
-- Rule: `@rules/security.md` § 3b. Process execution (if Salesforce CLI or any external CLI)
+- Rule: `@references/rules/security.md` § 3b. Process execution (if Salesforce CLI or any external CLI)
 
 ### NODE-03 - `.bat` and `.cmd` files on Windows
 
@@ -24,7 +24,7 @@
 
 - Source: https://nodejs.org/api/child_process.html#spawning-bat-and-cmd-files-on-windows
 - [vérif 2026-12-06]
-- Rule: `@rules/sf-cli.md` § Principle
+- Rule: `@references/rules/sf-cli.md` § Principle
 
 ### NODE-04 - `path.join` normalizes and needs strings
 
@@ -46,7 +46,7 @@
 
 - Source: https://nodejs.org/api/path.html#pathisabsolutepath
 - [vérif 2026-12-06]
-- Rule: `@rules/security.md` § 3. IPC input validation (main side, in the controllers)
+- Rule: `@references/rules/security.md` § 3. IPC input validation (main side, in the controllers)
 
 ### NODE-07 - Windows and POSIX paths
 
@@ -61,4 +61,4 @@ The `'uncaughtException'` handler is a last-resort mechanism: it is not safe to 
 
 - Source: https://nodejs.org/api/process.html#warning-using-uncaughtexception-correctly
 - [vérif 2026-12-06]
-- Rule: `@rules/errors.md` § Rules
+- Rule: `@references/rules/errors.md` § Rules

@@ -34,16 +34,16 @@ new BrowserWindow({
 
 ## 3b. Process execution (if Salesforce CLI or any external CLI)
 
-- Spawn with an **argument array** via **`cross-spawn`**, never `node:child_process.spawn("sf", …)` directly (the Windows `sf.cmd` shim fails with `ENOENT`), never `shell: true` with interpolated input. This is the command-injection guard.
+- Spawn with an **argument array** via **`cross-spawn`**, never `node:child_process.spawn("sf", …)` directly (the Windows `sf.cmd` shim fails with `ENOENT`), never `shell: true` with interpolated input, and the runner refuses any argument that contains `"` (cross-spawn runs a `.cmd` through `cmd.exe` and escapes a global npm `sf.cmd` only once, `@references/rules/sf-cli.md`). This is the command-injection guard.
 - User-provided values (org alias, SOQL, paths) go in as **separate array elements**, never spliced into a command string.
-- The runner lives in the **main process only** (`src/main/models/sf-cli.ts`) — never spawn from the renderer/preload. The binary is resolved from PATH or the `sfPath` preference (cross-OS, no platform branch). See `@rules/sf-cli.md`.
+- The runner lives in the **main process only** (`src/main/models/sf-cli.ts`) — never spawn from the renderer/preload. The binary is resolved from PATH or the `sfPath` preference (cross-OS, no platform branch). See `@references/rules/sf-cli.md`.
 
 ## 4. Navigation and content
 
 - Strict CSP in `<meta>` in `index.html`:
   `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'`
   (`'unsafe-inline'` style tolerated only if required by a validated lib — otherwise removed.)
-- If a splash screen is enabled (Phase 3): `splash.html` carries the **same strict CSP** — its script (`splash.ts`) is same-origin (`script-src 'self'`) and the icon is a local `img-src 'self'` resource. The splash window keeps the locked `webPreferences` and needs no preload. See `@rules/splash.md`.
+- If a splash screen is enabled (Phase 3): `splash.html` carries the **same strict CSP** — its script (`splash.ts`) is same-origin (`script-src 'self'`) and the icon is a local `img-src 'self'` resource. The splash window keeps the locked `webPreferences` and needs no preload. See `@references/rules/splash.md`.
 - Block any unplanned navigation and window opening:
 
 ```ts
@@ -88,4 +88,4 @@ Explicit per-permission authorization only if a feature validated in Phase 1 req
 
 ## Integrity verification
 
-Detailed in `@rules/verification.md`. Key points: `webPreferences` locked (`contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, `webSecurity: true`) on every window, splash included; preload minimal (named functions only, no raw `ipcRenderer`, no Node primitive); every IPC payload validated main-side before use, file paths resolved and confined; SQL 100% parameterized; strict CSP present, no remote resource, navigation and window opening blocked; any external CLI spawned via `cross-spawn` with an args array from the main process only; no `remote` / `@electron/remote`; user data under `app.getPath("userData")`, no secret in code or logs.
+Detailed in `@references/rules/verification.md`. Key points: `webPreferences` locked (`contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, `webSecurity: true`) on every window, splash included; preload minimal (named functions only, no raw `ipcRenderer`, no Node primitive); every IPC payload validated main-side before use, file paths resolved and confined; SQL 100% parameterized; strict CSP present, no remote resource, navigation and window opening blocked; any external CLI spawned via `cross-spawn` with an args array from the main process only; no `remote` / `@electron/remote`; user data under `app.getPath("userData")`, no secret in code or logs.

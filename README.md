@@ -18,7 +18,7 @@ A structured prompt system that generates complete, production-ready Electron/Re
 4. **Architect** - full file tree, IPC channel table, tokens→CSS table, solution design (app-wide + one entry per feature) - locked before any code is written - then the creation plan, validated
 5. **Development** - the plan executed task by task, to the letter, by the `electron-executor` agent (Sonnet), seed script if a DB is used
 
-Each phase writes a spec in the user's language to `docs/specs/` (`01-scoping` … `05-solution-design`); the contract and the solution design are the source of truth. Every plan (creation and maintenance) lives in `docs/plans/` as `NNN-<type>-<slug>.md` (`.claude/rules/plan.md`).
+Each phase writes a spec in the user's language to `docs/specs/` (`01-scoping` … `05-solution-design`); the contract and the solution design are the source of truth. Every plan (creation and maintenance) lives in `docs/plans/` as `NNN-<type>-<slug>.md` (`.claude/references/rules/plan.md`).
 
 **Maintenance commands**: `/electron-add-feature` (add a feature, contract-compliant — explicit contract-diff validation before writing), `/electron-trace-feature` (trace behavior), `/electron-fix-issue` (root-cause debugging with a decision tree), `/electron-refactor-code` (validated, behavior-preserving), `/electron-migrate-design` (convert a v1.x app to design system v2.1), `/electron-release` (cut a SemVer release from the accumulated changelog), `/electron-run-tests` (executable verification). Plus `/electron-load-project` and `/electron-generate-readme` to load/document existing apps.
 
@@ -127,7 +127,7 @@ my-app/
 
 ## Versioning & changelog
 
-Every generated app carries a SemVer version and a changelog at `docs/release/CHANGELOG.md` (Keep a Changelog format, written in English). Maintenance skills (`add-feature`, `fix-issue`, `refactor-code`, `migrate-design`) accumulate entries under `## [Unreleased]`; `/electron-release` freezes them into a dated version block and bumps the version source (`package.json` version + the `src/shared/config.ts` `APP_VERSION` mirror). The version is never bumped silently. See `rules/versioning.md`.
+Every generated app carries a SemVer version and a changelog at `docs/release/CHANGELOG.md` (Keep a Changelog format, written in English). Maintenance skills (`add-feature`, `fix-issue`, `refactor-code`, `migrate-design`) accumulate entries under `## [Unreleased]`; `/electron-release` freezes them into a dated version block and bumps the version source (`package.json` version + the `src/shared/config.ts` `APP_VERSION` mirror). The version is never bumped silently. See `references/rules/versioning.md`.
 
 ---
 
@@ -147,7 +147,7 @@ All generated apps share the same visual system, defined in `.claude/design-syst
 
 ## Security
 
-`.claude/rules/security.md` is non-negotiable, applied to 100% of generated apps: locked `webPreferences` (`contextIsolation`, `nodeIntegration: false`, `sandbox`), strict CSP, every IPC input validated on the main side, minimal preload surface (named functions only), zero remote resource. `/electron-fix-issue` and `/electron-add-feature` always route through it.
+`.claude/references/rules/security.md` is non-negotiable, applied to 100% of generated apps: locked `webPreferences` (`contextIsolation`, `nodeIntegration: false`, `sandbox`), strict CSP, every IPC input validated on the main side, minimal preload surface (named functions only), zero remote resource. `/electron-fix-issue` and `/electron-add-feature` always route through it.
 
 ---
 
@@ -156,7 +156,7 @@ All generated apps share the same visual system, defined in `.claude/design-syst
 - [GUIDE.md](GUIDE.md) - full usage guide (FR)
 - `.claude/design-system.md` - visual token reference
 - `.claude/layout.md` - layout companion (pattern catalog + proposed default composition + toast spec)
-- `.claude/rules/` - domain rules:
+- `.claude/references/rules/` - domain rules:
   - `mvc.md` · `css.md` · `errors.md` · `security.md` · `config.md` · `db.md` · `sf-cli.md` (opt-in) · `splash.md` (opt-in) · `tests.md` (opt-in) · `logging.md` · `readme.md` · `versioning.md`
   - `verification.md` - single source of truth for executable + static checks
 - `.claude/standards/` - official standards catalog (INDEX + one file per topic, source URL and check date per entry), cited by entry in the plans; the rules win
