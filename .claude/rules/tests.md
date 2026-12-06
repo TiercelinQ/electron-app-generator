@@ -6,11 +6,11 @@ Conditional — enabled if Phase 1 tests = `Yes`.
 
 If enabled:
 - Test setup mandatory in the architectural contract (Phase 4).
-- Dedicated extra batch in Phase 5 (Small: 4 batches · Medium/Large: 5 batches).
+- In the creation plan (`@rules/plan.md` § 5): `vitest.config.ts` and the dev dependencies in T1, then a tests sub-task in each feature task (the tests listed in its solution design entry).
 - Dev dependencies added (`vitest`, `@testing-library/react`, `@testing-library/jest-dom`, `jsdom`).
 
 If disabled:
-- No test files, no extra batch. Batch count unchanged (Small: 3 · Medium/Large: 4).
+- No test files, no tests sub-task in the plan.
 
 ---
 

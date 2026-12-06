@@ -5,7 +5,7 @@
 //   --stop-guard  copies stop-lint.cjs and points the Stop hook at it (lint only when a .ts/.tsx file changed).
 // Outputs: stdout = one "written <path>" line per file. Existing files are overwritten (Phase 5 replayed).
 // Exit codes: 0 files written, 4 invalid argument, missing root or missing template.
-// Command replaced: /electron-p5-development, last batch, ".claude/settings.json" deliverable.
+// Command replaced: /electron-p5-development, delivery files, ".claude/settings.json" deliverable.
 // Example: node .claude/scripts/write-delivery-files.mjs C:\projects\MyApp --sf
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";

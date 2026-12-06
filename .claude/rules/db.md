@@ -112,7 +112,7 @@ runMigrations();
 
 ## Seed data (if DB ≠ none)
 
-Delivered **inside the last code batch** of generation (the batch already carrying `scripts/` + root configs — no dedicated seed batch, the announced batch total stays the calibration count) as a standalone script `scripts/seed.ts` (npm script `npm run seed`):
+Delivered by the seed task of the creation plan (`@rules/plan.md` § 5, after the feature tasks) as a standalone script `scripts/seed.ts` with the `"seed": "tsx scripts/seed.ts"` (or `electron-vite`-run equivalent) script in `package.json` (`npm run seed`):
 - Single responsibility: populate the DB with a coherent demo dataset via the main-process models (`src/main/models/`) / `getDb()`, never raw SQL outside `db.ts`.
 - Idempotent: check the target tables are empty before inserting; re-running must not duplicate rows.
 - FK integrity: insert parents before children, reuse the returned ids.

@@ -8,7 +8,7 @@
 
 ```
 electron-app-generator/
-├── CLAUDE.md                 # Instructions core (EN) · persona · communication FR · index commandes · calibrage
+├── CLAUDE.md                 # Instructions core (EN) · persona · communication FR · index commandes
 ├── GUIDE.md                  # Ce fichier
 ├── README.md                 # Présentation du repo GitHub (EN)
 ├── CHANGELOG.md              # Changelog du générateur (distinct de celui des apps générées)
@@ -17,8 +17,11 @@ electron-app-generator/
     ├── design-system.md      # Référence visuelle contraignante (v2.1, tokens CSS) — source de vérité unique
     ├── layout.md             # Cadre layout d'accompagnement — catalogue de patterns + composition par défaut + spec toasts
     ├── sf-cli-reference/     # Catalogue commandes/flags sf v2 (chargé par section si intégration Salesforce)
+    ├── agents/
+    │   └── electron-executor.md  # Sous-agent Sonnet : exécute à la lettre une tâche d'un plan
     ├── rules/
-    │   ├── mvc.md            # main=Models · preload+IPC=Controllers · renderer=Views, livraison par lots
+    │   ├── plan.md           # Plans docs/plans/ : nommage, format, ordre de travail, cochage, arrêts, reprise
+    │   ├── mvc.md            # main=Models · preload+IPC=Controllers · renderer=Views, ordre d'init, ordre de livraison
     │   ├── css.md            # Tokens CSS, thème data-theme, profondeur par le trait, nommage
     │   ├── errors.md         # Contrat IpcResult<T>, toasts, Error Boundary + uncaughtException
     │   ├── security.md       # Sécurité Electron verrouillée (webPreferences, CSP, validation IPC)
@@ -35,8 +38,8 @@ electron-app-generator/
     │   ├── electron-p1-scoping/     # Scoping — 8 questions + couleur → docs/specs/01-scoping.md
     │   ├── electron-p2-featuring/   # Fiche besoins → docs/specs/02-featuring.md
     │   ├── electron-p3-surfaces/   # Proposition layout → docs/specs/03-surfaces.md
-    │   ├── electron-p4-architect/   # Contrat architectural verrouillé → docs/specs/04-architect.md
-    │   ├── electron-p5-development/ # Livraison par lots (enchaînement auto)
+    │   ├── electron-p4-architect/   # Contrat + solution design verrouillés, plan de création → docs/specs/04, 05, docs/plans/000
+    │   ├── electron-p5-development/ # Exécution du plan par l'executor, puis livraison
     │   ├── electron-add-feature/    # Ajouter une feature à un projet livré (respect contrat + sécurité)
     │   ├── electron-trace-feature/  # Tracer une fonctionnalité renderer→preload→controller→model
     │   ├── electron-fix-issue/      # Corriger un bug — arbre de décision, cause racine
@@ -63,7 +66,7 @@ electron-app-generator/
 | Apport                        | Détail                                                                          |
 | ----------------------------- | ------------------------------------------------------------------------------- |
 | **Rôle par skill**            | Chaque skill ouvre sur un persona ciblé (Role / Goal / Deliverable).            |
-| **Specs persistées**          | Phases 1→4 écrivent `docs/specs/01-scoping.md` … `04-architect.md` (dans la langue de l'utilisateur). |
+| **Specs persistées**          | Phases 1→4 écrivent `docs/specs/01-scoping.md` … `05-solution-design.md` (dans la langue de l'utilisateur), puis le plan `docs/plans/000-create-<app>.md`. |
 | **Contrat = source de vérité**| `docs/specs/04-architect.md` relu par `/electron-load-project`, `/electron-show-contract`, `/electron-add-feature`, `/electron-refactor-code`. |
 | **Skills de maintenance**     | `electron-trace-feature`, `electron-add-feature`, `electron-fix-issue`, `electron-refactor-code`, `electron-migrate-design`, `electron-release`, `electron-run-tests` avec arbres de décision et anti-patterns. |
 | **Vérification exécutable**   | `rules/verification.md` : typecheck, lint, build — échec bloquant.              |
@@ -103,18 +106,11 @@ node --version        # Node.js 24 LTS+ (pour exécuter les apps générées)
 
 8 questions (objectif en texte libre, puis deux appels groupés) : objectif · base de données (SQLite better-sqlite3 / JSON / CSV / aucune) · préférences persistantes · i18n FR/EN · tests (Vitest + Testing Library) · icône `.ico` · packaging (electron-builder) · intégration Salesforce CLI (opt-in `sf` v2 ; défaut recommandé à Yes si l'objectif mentionne Salesforce). Puis choix de la **palette** : un accent obligatoire + jusqu'à 4 rôles optionnels (fond principal, fond secondaire, texte, détails) en override. Tout le reste est dérivé de l'accent : neutres teintés (les deux thèmes), stops d'accent, couleurs sémantiques harmonisées vers l'accent (info = accent). Palette « Steel Blue » par défaut + 5 palettes nommées (Teal, Forest, Slate, Amber, Ruby) + palette personnalisée ; contrôle de contraste WCAG AA (averti, non bloquant), y compris sur les paires sémantiques dérivées.
 
-Calibrage **provisoire** annoncé (figé après Phase 2) :
-
-| Taille        | Lots (sans tests) | Lots (avec tests) |
-| ------------- | ----------------- | ----------------- |
-| Petit         | 3                 | 4                 |
-| Moyen / Grand | 4                 | 5                 |
-
 Écrit `docs/specs/01-scoping.md`.
 
 ### Phase 2 — Featuring
 
-Fiche structurée + calibrage **confirmé** à partir du compte réel. Validation bloquante avant Phase 3. Écrit `docs/specs/02-featuring.md`.
+Fiche structurée, périmètre v1.0. Validation bloquante avant Phase 3. Écrit `docs/specs/02-featuring.md`.
 
 ### Phase 3 — Surfaces
 
@@ -124,11 +120,11 @@ Co-conception guidée. Questionnaire structurant (navigation horizontale ou vert
 
 ### Phase 4 — Architect
 
-Arborescence + rôle de chaque fichier + **tableau des canaux IPC** (canal → controller → model → `window.api` → view) + tableau tokens → CSS. **Verrouillé après validation.** Écrit `docs/specs/04-architect.md` (source de vérité).
+Arborescence + rôle de chaque fichier + **tableau des canaux IPC** (canal → controller → model → `window.api` → view) + tableau tokens → CSS, puis le **solution design** : design applicatif et une fiche par fonctionnalité (signatures, payloads et validation, erreurs et toasts, flux, tests). Contrat et design **verrouillés après validation**, écrits dans `docs/specs/04-architect.md` et `docs/specs/05-solution-design.md`. Puis le **plan de création** `docs/plans/000-create-<app>.md` (fondations, socle, une tâche par fonctionnalité, chaque sous-tâche est un ordre de travail complet), validé à part.
 
 ### Phase 5 — Development
 
-Fichiers écrits directement sur le disque. Annonce `Lot N/[total] — [contenu]`. Enchaînement automatique. Dernier lot : `scripts/ensure-electron.cjs`, instructions d'installation, `README.md` + `scripts/seed.ts` (jeu de données cohérent si une base est présente). Vérification exécutable appliquée.
+Le plan est exécuté tâche par tâche par le sous-agent `electron-executor` (Sonnet), qui suit chaque sous-tâche à la lettre et coche au fur et à mesure. Annonce `Tâche N/[total] - [titre]`. Enchaînement automatique, arrêt seulement sur blocage (échec après 2 tentatives, écart au contrat, hypothèse métier, environnement manquant). Vérification rapide à chaque tâche, complète en fin de plan. Puis fichiers de livraison : README, `CLAUDE.md`, changelog, `settings.json`, session S0.
 
 ---
 
@@ -139,9 +135,9 @@ Fichiers écrits directement sur le disque. Annonce `Lot N/[total] — [contenu]
 /electron-app → 2    # reprendre : fournir le chemin du fichier SESSION
 ```
 
-La reprise est gérée par `/electron-app` (option 2, ou bloc SESSION collé directement dans le message — reprise sans menu) : lecture complète du fichier SESSION, réponse `Resuming [APP_NAME] — [phase suivante] | Batch [X/total] | Open points: …`, puis enchaînement immédiat sans re-poser les questions résolues.
+La reprise est gérée par `/electron-app` (option 2, ou bloc SESSION collé directement dans le message : reprise sans menu) : lecture complète du fichier SESSION, réponse `Resuming [APP_NAME] - [phase suivante] | Plan [NNN-type-slug] at [T<n>.<m>] ([cochées/total]) | Open points: …`, puis enchaînement immédiat sans re-poser les questions résolues.
 
-En fin de Phase 5, le générateur écrit automatiquement `docs/sessions/SESSION_[NomApp]_S0.md` : la session de référence de la livraison (écrasée si la Phase 5 est rejouée). Les `/electron-save-session` manuels sont numérotés à partir de S1.
+Pendant la Phase 5, le générateur tient automatiquement `docs/sessions/SESSION_[NomApp]_S0.md` : créée au début, réécrite à chaque élément nouveau et à chaque arrêt, figée à la livraison. Une S0 non figée signale une exécution interrompue, que la Phase 5 reprend sans l'écraser. Les `/electron-save-session` manuels sont numérotés à partir de S1.
 
 ---
 
@@ -208,9 +204,9 @@ Prérequis : la mémoire auto doit être activée (`/config → Memory → Enabl
 | `/electron-p1-scoping`       | Sonnet | Scoping — 8 questions + couleur                      |
 | `/electron-p2-featuring`       | Sonnet | Fiche besoins                                        |
 | `/electron-p3-surfaces`        | Sonnet | Proposition layout + personnalisation                |
-| `/electron-p4-architect`       | Sonnet | Contrat architectural verrouillé (canaux IPC)        |
-| `/electron-p5-development` | Sonnet | Livraison par lots — enchaînement automatique        |
-| `/electron-add-feature`            | Sonnet | Ajouter une feature à un projet livré                |
+| `/electron-p4-architect`       | Opus   | Contrat + solution design verrouillés, plan          |
+| `/electron-p5-development` | Sonnet | Exécution du plan (agent executor) + livraison       |
+| `/electron-add-feature`            | Opus   | Concevoir et planifier une feature, l'executor code  |
 | `/electron-trace-feature`              | Sonnet | Tracer une fonctionnalité à travers les couches      |
 | `/electron-fix-issue`                  | Sonnet | Corriger un bug — cause racine                       |
 | `/electron-refactor-code`             | Sonnet | Restructurer sous validation                         |

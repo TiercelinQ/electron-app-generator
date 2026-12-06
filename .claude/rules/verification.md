@@ -1,6 +1,6 @@
 # Verification rules — single source of truth
 
-> Centralized, reusable verification for the whole framework. Referenced by `/electron-p5-development`, `/electron-add-feature`, `/electron-fix-issue`, `/electron-refactor-code`, `/electron-migrate-design`, `/electron-release`, `/electron-load-project`, and `/electron-run-tests` — never duplicated in those skills.
+> Centralized, reusable verification for the whole framework. Referenced by `/electron-p5-development`, `/electron-add-feature`, `/electron-fix-issue`, `/electron-refactor-code`, `/electron-migrate-design`, `/electron-release`, `/electron-load-project`, and `/electron-run-tests`, and by the `electron-executor` agent - never duplicated in those skills.
 > Two parts: **executable verification** (run real commands) and **static integrity** (read the code). Run silently; report only on a discrepancy.
 
 ---
@@ -17,6 +17,15 @@ npm run build                # electron-vite build — succeeds (main + preload 
 npm run dist                 # electron-builder — packaging only (if packaging enabled in Phase 1, or on request)
 ```
 
+### Quick and full verification
+
+| Level | Commands | When |
+| ----- | -------- | ---- |
+| Quick | `npm run typecheck` + `npm run lint` | End of every parent task of a plan, from T2 of the creation plan on (`@rules/plan.md`). Blocking. |
+| Full | `npm install` (+ `npx electron-builder install-app-deps` if better-sqlite3), `npm run typecheck`, `npm run lint`, `npm run build`, `npm test` (if tests), `npm run dist` (if packaging) | End of a plan, and right after a parent task that touches the build config, the dependencies or a build entry (`package.json`, `electron.vite.config.ts`, the splash entry). T1 of the creation plan runs `npm install` only. |
+
+Cadence inside a plan: the static read-through of §B after every sub-task (items 1 to 8 and the matching per-domain checks), the quick verification at the end of every parent task, the full verification as above. Outside a plan (`/electron-run-tests`, release), run the full verification.
+
 Rules:
 - A non-zero exit or any reported error is a failure → fix the root cause, do not silence the rule. Re-run until clean.
 - **better-sqlite3** (native module): after `npm install`, run `npx electron-builder install-app-deps` so the native binding is recompiled for Electron. Without it, `npm run dev`/`build` fails at runtime on the SQLite require.
@@ -30,7 +39,7 @@ Rules:
 
 ## B. Static integrity (read the code)
 
-### Every batch / every change
+### Every sub-task / every change
 1. TypeScript compiles (`tsc --noEmit` mentally, then confirmed by §A when the env is available).
 2. Imports: all used, none missing, unidirectional direction respected (`renderer → preload → controllers → models`; `shared` importable by all).
 3. MVC responsibilities respected (zero business logic in view/controller, zero UI in model). See `@rules/mvc.md` anti-patterns.
@@ -41,15 +50,16 @@ Rules:
 7. `@rules/security.md` respected (locked `webPreferences`, minimal preload, validated IPC inputs, strict CSP, no remote resource; any external CLI spawned via `cross-spawn` args array from the main process only).
 8. Errors: business errors raised in the model, caught in the controller, returned as `IpcResult<T>`, surfaced as toasts; no `alert()`/`confirm()`/`dialog.showMessageBox`. See `@rules/errors.md`.
 
-### Last batch only — cross-file
+### End of plan only - cross-file
 9. All inter-layer imports resolved; IPC channels consistent end-to-end (`ipc-channels.ts` declaration ↔ handlers ↔ preload ↔ renderer calls).
 10. `WindowApi` interface aligned with the preload and the renderer usages.
-11. Architectural contract (`docs/specs/04-architect.md`) respected — every file, IPC channel, and library matches the locked contract, or a declared+validated deviation exists.
+11. Architectural contract (`docs/specs/04-architect.md`) respected - every file, IPC channel, and library matches the locked contract, or a declared+validated deviation exists. Same for the solution design (`docs/specs/05-solution-design.md`): every signature, payload, error case and toast matches it.
 12. Zero hardcoded visual value in TS/TSX, zero inline `style={}`.
 13. i18n keys: all used, none missing (if enabled).
 14. `docs/specs/` present and consistent with the delivered code.
 15. `docs/release/CHANGELOG.md` present, Keep a Changelog-shaped (English), and its top released version equals `package.json` `"version"` **and** `src/shared/config.ts` `APP_VERSION` (all three agree). See `@rules/versioning.md`.
 16. `.gitignore` present at the project root and correct (`@rules/config.md §.gitignore`): ignores `node_modules/`, the anchored build outputs (`/dist/`, `/out/`, `/release/`), `.env`, `tasks/`, `.claude/settings.local.json` + `.claude/agent-memory/`, and `docs/specs/`; **never** ignores `docs/release/CHANGELOG.md`, `.claude/settings.json`, the generated `CLAUDE.md`, `test/`, or `scripts/`. Verify with `git add -A` + `git status`, not only `git check-ignore` (the negation rules mislead it).
+17. The plan being executed (`docs/plans/`, `@rules/plan.md`) has every box ticked, an empty `Blocked` section and `Status: done`; every delivered file traces to a ticked sub-task.
 
 ### Per-domain (conditional — see the matching rule for detail)
 - **logging** (`@rules/logging.md`): `src/main/logger.ts` present and conforming; `setupLogging()` called first in `src/main/index.ts`; `electron-log` in `dependencies`; no `console.log` in delivered `src/`; every non-re-throwing `catch` calls `log.error(...)`.

@@ -2,7 +2,7 @@
 name: electron-migrate-design
 description: Convert an Electron app generated with design system v1.x to v2.1 — tokens (accent-tinted neutrals, surface ladder, AA-darkened accent, derived semantics), icons (Font Awesome → Lucide), hover model, radius, signature underline, accessibility behaviors — without changing any behavior. Proposed by /electron-load-project when a legacy app is detected; runs only on explicit validation.
 model: claude-sonnet-5-5
-effort: medium
+effort: high
 ---
 
 # /electron-migrate-design — Convert a v1.x app to design system v2.1
@@ -48,7 +48,7 @@ The project is loaded (`/electron-load-project`) and detected on design system *
 
 Present the plan (in the user's language): files touched, the icon mapping table (below) instantiated with the icons actually found, the palette decision, and the note that **no behavior changes** (no IPC, model, controller, or i18n edit). **→ Validation required before writing.**
 
-## Step 4 — Conversion (single batch, complete files)
+## Step 4 - Conversion (one pass, complete files)
 
 1. **`tokens.css`** — full v2.1 token set written as literal hex: tinted neutrals with the surface ladder (`--bg`, `--bg-subtle`, `--bg-muted`, `--bg-elevated`, `--bg-panel`; `:root` + `[data-theme="dark"]`), AA-darkened `--primary-600` and its `-700`/`-800`, derived semantics (+ `--danger-fill`, danger 700/800), `--radius: 5px`, `--ease-out` + `--duration-*` + the `--transition-*` shorthands (160ms / 240ms), `--icon-*` switched to `var()` consumption, `--icon-stroke`, font sizes in `rem`, the new size tokens (`--toast-width`, `--modal-min-width`, `--sidebar-width`, `--master-width`, `--menubar-height`, `--menu-min-width`), `--shell-*` offsets, `--focus-space`, unchanged structural tokens carried over.
 2. **`styles.css`** — v2.1 state model: neutral hover = border strengthening to `--border-strong` (transparent 1px borders added where needed so layout never shifts); control edge (field, Secondary button) = `--border-strong`; `:active` = `--bg-muted`; selected items carry a 2px `--primary` bar; topbar and menu bar on `--bg-subtle`, modal on `--bg-elevated`; tabs container gains the signature underline `::after`; toast enter/exit animations removed (motion policy); drawer/modal/menu-panel borders promoted to `--border-strong`; `border-radius` routed through `var(--radius)` (nested `calc(var(--radius) - 2px)`); scrollbar thumb rounded; focus floor `:where(:focus-visible)`, universal `prefers-reduced-motion` rule and `forced-colors` block (`@rules/css.md`); comments updated to v2.1 token names.

@@ -1,11 +1,14 @@
-// Role: compare the file tree of the locked contract (docs/specs/04-architect.md, section "## 1.") with the disk.
+// Role: compare the file tree of the locked contract (docs/specs/04-architect.md, section "## 1.") with the disk,
+//   and check that the locked solution design (docs/specs/05-solution-design.md) has its sections "## 1." and "## 2."
+//   with at least one "### " feature entry in section 2.
 // Inputs: <root> (root of the generated Electron app)
 // Outputs: stdout = one "[missing] path" or "[undeclared] path" line per finding, then a total; "OK" if none.
 //   missing: declared in the contract, absent from disk. undeclared: source file on disk (src/**/*.ts|tsx|css|html)
-//   absent from the contract. The section is found by its number, so the translated title does not matter.
+//   absent from the contract. design: solution design file or section missing. Sections are found by their number,
+//   so the translated titles do not matter.
 // Exit codes: 0 no finding, 1 at least one finding, 2 contract or section 1 table not found, 4 invalid argument.
 // IPC channels and libraries (rest of verification.md B.11) stay judged by the model.
-// Command replaced: verification.md section B item 11, file part (/electron-p5-development last batch,
+// Command replaced: verification.md section B item 11, file part (/electron-p5-development end of plan,
 //   /electron-add-feature, /electron-refactor-code).
 // Example: node .claude/scripts/check-contract.mjs C:\projects\MyApp
 
@@ -56,6 +59,25 @@ const rel = (f) => relative(root, f).split("\\").join("/");
 const onDisk = walk(join(root, "src")).filter((f) => /\.(ts|tsx|css|html)$/.test(f)).map(rel);
 
 const findings = [];
+
+// Solution design: sections "## 1." and "## 2.", at least one "### " entry in section 2.
+const designPath = join(root, "docs", "specs", "05-solution-design.md");
+if (!existsSync(designPath)) {
+  findings.push("[design] docs/specs/05-solution-design.md: not found");
+} else {
+  const dl = readFileSync(designPath, "utf8").replace(/^\uFEFF/, "").split(/\r?\n/);
+  const s1 = dl.findIndex((l) => /^##\s+1\.\s/.test(l));
+  const s2 = dl.findIndex((l) => /^##\s+2\.\s/.test(l));
+  if (s1 === -1) findings.push('[design] docs/specs/05-solution-design.md: section "## 1." not found');
+  if (s2 === -1) {
+    findings.push('[design] docs/specs/05-solution-design.md: section "## 2." not found');
+  } else {
+    let entries = 0;
+    for (let i = s2 + 1; i < dl.length && !/^##\s/.test(dl[i]); i++) if (/^###\s/.test(dl[i])) entries++;
+    if (entries === 0) findings.push('[design] docs/specs/05-solution-design.md: no "### " feature entry in section "## 2."');
+  }
+}
+
 for (const path of declared) {
   if (!existsSync(join(root, path.replace(/\/$/, "")))) findings.push(`[missing] ${path}: declared in the contract, not on disk`);
 }

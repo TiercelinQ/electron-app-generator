@@ -73,7 +73,7 @@ Explicit per-permission authorization only if a feature validated in Phase 1 req
 ## 7. Misc
 
 - `app.requestSingleInstanceLock()` if the application writes data (SQLite/JSON) — avoids multi-instance corruption.
-- Electron kept on a supported stable version; `npm audit` mentioned in the last batch instructions.
+- Electron kept on a supported stable version; `npm audit` mentioned in the install instructions of the README.
 - DevTools: opened only in dev (`if (!app.isPackaged)`).
 
 ## Anti-patterns — what NOT to do
