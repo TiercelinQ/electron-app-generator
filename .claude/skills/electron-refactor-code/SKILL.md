@@ -29,7 +29,7 @@ A validated plan `docs/plans/NNN-refactor-<slug>.md`, then the refactored files 
 
 ## Steps
 
-1. **Load context**: `docs/specs/04-architect.md` and `docs/specs/05-solution-design.md`, then `@rules/plan.md` · `@rules/mvc.md` · `@rules/css.md` · `@rules/security.md` (not auto-imported). Read `design-system.md` and `layout.md` only if a file under `renderer/` is touched. If the app is on design system v1.x or v2.0 (README reference - see `/electron-load-project` step 5), refactor within the app's own conventions; the upgrade path for a v1.x app is `/electron-migrate-design`, on request (none is provided for v2.0).
+1. **Load context**: `docs/specs/04-architect.md` and `docs/specs/05-solution-design.md`, then `@references/rules/plan.md` · `@references/rules/mvc.md` · `@references/rules/css.md` · `@references/rules/security.md` (not auto-imported). Read `design-system.md` and `layout.md` only if a file under `renderer/` is touched. If the app is on design system v1.x or v2.0 (README reference - see `/electron-load-project` step 5), refactor within the app's own conventions; the upgrade path for a v1.x app is `/electron-migrate-design`, on request (none is provided for v2.0).
 
 2. **Diagnose** what is actually wrong: duplication, a view doing business logic, a god-controller, a model leaking UI concerns, a hardcoded value bypassing a token, an IPC channel string duplicated outside `ipc-channels.ts`. Anchor each finding to `file:line`.
 
@@ -37,13 +37,13 @@ A validated plan `docs/plans/NNN-refactor-<slug>.md`, then the refactored files 
    - **Factorize** when the blocks express the **same intent** (same operation, same data shape), are non-trivial (> ~5 meaningful lines of real logic), and a natural home exists (a `utils/helpers.ts` pure function, a shared hook, a shared type in `shared/`) **without** forcing a long bag of options or a `mode`/`kind` flag to fork behavior.
    - **Leave** when the blocks are coincidentally similar but conceptually independent, when factoring would cross the main/renderer boundary just to share a few lines, or when the shape will diverge soon. When in doubt, leave it.
 
-4. **Propose the plan**: write `docs/plans/NNN-refactor-<slug>.md` (next global number, `@rules/plan.md` § 1) with the maintenance skeleton of `@rules/plan.md` § 6: `Scope` = the findings, the proposed change per finding (factorize/leave + where the helper lives), the files touched, and the explicit promise of **zero behavior change** and **zero security regression**; sub-tasks in work-order form (`@rules/plan.md` § 4), minimum diff, respecting the layers, the contract and `@rules/security.md`; `Changelog line` = the `### Changed` line. Show it (in the user's language) and ask with `AskUserQuestion`: `Validate the plan (recommended)` / `Adjust`. Wait for validation, then set `Status: validated`.
+4. **Propose the plan**: write `docs/plans/NNN-refactor-<slug>.md` (next global number, `@references/rules/plan.md` § 1) with the maintenance skeleton of `@references/rules/plan.md` § 6: `Scope` = the findings, the proposed change per finding (factorize/leave + where the helper lives), the files touched, and the explicit promise of **zero behavior change** and **zero security regression**; sub-tasks in work-order form (`@references/rules/plan.md` § 4), minimum diff, respecting the layers, the contract and `@references/rules/security.md`; `Changelog line` = the `### Changed` line. Show it (in the user's language) and ask with `AskUserQuestion`: `Validate the plan (recommended)` / `Adjust`. Wait for validation, then set `Status: validated`.
 
 5. **Apply** only after validation, through the `electron-executor` agent (Agent tool, `subagent_type: electron-executor`): announce `Task N/[total] - [title]` and pass the project root, the plan path, the task ID and the generator's `.claude/` folder (`${CLAUDE_SKILL_DIR}/../..`), one call per parent task. On a `blocked` report, apply the stop protocol of `/electron-p5-development`.
 
-6. **Verify**: once the last task is `done`, `@rules/verification.md §A` - behavior unchanged, typecheck/lint clean; then set `Status: done` in the plan. If the structure changed (new shared file, moved code, renamed channel), update `docs/specs/04-architect.md`, regenerate the README (`@rules/readme.md`), and keep the IPC chain consistent end-to-end.
+6. **Verify**: once the last task is `done`, `@references/rules/verification.md §A` - behavior unchanged, typecheck/lint clean; then set `Status: done` in the plan. If the structure changed (new shared file, moved code, renamed channel), update `docs/specs/04-architect.md`, regenerate the README (`@references/rules/readme.md`), and keep the IPC chain consistent end-to-end.
 
-7. **Changelog**: append the plan's `Changelog line` (a `### Changed` entry) under `## [Unreleased]` in `docs/release/CHANGELOG.md` (`@rules/versioning.md`) - in English, one line describing the internal restructuring, no version bump (the bump happens at `/electron-release`; a refactor infers PATCH). If the file is absent (legacy app), skip silently and suggest `/electron-load-project`. Skip if the refactor is trivially invisible (e.g. renamed a local variable).
+7. **Changelog**: append the plan's `Changelog line` (a `### Changed` entry) under `## [Unreleased]` in `docs/release/CHANGELOG.md` (`@references/rules/versioning.md`) - in English, one line describing the internal restructuring, no version bump (the bump happens at `/electron-release`; a refactor infers PATCH). If the file is absent (legacy app), skip silently and suggest `/electron-load-project`. Skip if the refactor is trivially invisible (e.g. renamed a local variable).
 
 ## Anti-patterns — what NOT to do
 
@@ -54,7 +54,7 @@ A validated plan `docs/plans/NNN-refactor-<slug>.md`, then the refactored files 
 - **Do not** change behavior under the cover of a refactor — if behavior must change, that is `/electron-add-feature`, declared separately.
 - **Do not** weaken security while "cleaning up" (e.g. broadening the preload surface, loosening validation).
 - **Do not** move a value out of `tokens.css`/`config.ts` into a local constant — refactors keep the centralization.
-- **Do not** move an `sf` call out of `src/main/models/sf-cli.ts` into a controller/view, or change a command/flag while refactoring — centralization is the injection guard (@rules/sf-cli.md; consult `sf-cli-reference/` by section to keep every command intact).
+- **Do not** move an `sf` call out of `src/main/models/sf-cli.ts` into a controller/view, or change a command/flag while refactoring — centralization is the injection guard (@references/rules/sf-cli.md; consult `sf-cli-reference/` by section to keep every command intact).
 - **Do not** touch pre-existing dead code unless the user asked to remove it.
 
 ## When the user asks something adjacent

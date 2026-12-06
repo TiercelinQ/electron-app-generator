@@ -25,9 +25,11 @@ Updated `docs/release/CHANGELOG.md` (a new released block + reset `[Unreleased]`
 
 The project must be loaded (`/electron-load-project`, OR `docs/specs/04-architect.md` / README present). If the project root has not been provided in this flow, first ask: `Project root? (folder path)`.
 
-Load context: `@rules/versioning.md` (+ `@rules/verification.md`).
+Load context: `@references/rules/versioning.md` (+ `@references/rules/verification.md`).
 
 ## Step 1 — Read the current state
+
+Run `node "${CLAUDE_SKILL_DIR}/../../scripts/bump-release.mjs" <project-root>` (read-only): its JSON gives the current version, the inferred increment, the three candidate versions and the entry count per category, which covers steps 1 to 3 below; exit 2 = changelog absent (route as in item 1) or version unreadable, exit 3 = nothing to release (step 2). If Node is not available or the script exits 4, read by hand:
 
 1. Read `docs/release/CHANGELOG.md`.
    - **Absent** → the app predates the changelog system. Stop and route to `/electron-load-project` (it proposes the retroactive initialization). Do not create it here.
@@ -40,7 +42,7 @@ If `[Unreleased]` has no entry: tell the user there is nothing to release (curre
 
 ## Step 3 — Infer and propose the increment
 
-Apply the inference of `@rules/versioning.md`:
+Apply the inference of `@references/rules/versioning.md`:
 
 1. Any `**BREAKING:**` marker or a `Removed` entry → **MAJOR**.
 2. Else any `Added` entry → **MINOR**.
@@ -48,7 +50,7 @@ Apply the inference of `@rules/versioning.md`:
 
 Compute the three candidate versions from the current one. Ask with `AskUserQuestion` (single question), the inferred increment **first and marked `(recommended)`**:
 
-- `MAJOR → <x+1>.0.0` — [what counts as breaking, per `@rules/versioning.md`]
+- `MAJOR → <x+1>.0.0` — [what counts as breaking, per `@references/rules/versioning.md`]
 - `MINOR → <x>.<y+1>.0` — new backward-compatible feature(s)
 - `PATCH → <x>.<y>.<z+1>` — fixes / internal changes only
 
@@ -56,17 +58,17 @@ Show the accumulated `[Unreleased]` entries above the question so the user decid
 
 ## Step 4 — Apply the release
 
-On confirmation, using the chosen version `NEW` and the session date `<YYYY-MM-DD>`:
+On confirmation, using the chosen version `NEW` and the session date `<YYYY-MM-DD>`, run `node "${CLAUDE_SKILL_DIR}/../../scripts/bump-release.mjs" <project-root> <major|minor|patch|NEW> --date <YYYY-MM-DD>`: it applies items 1 to 4 below, lists the modified files on stderr and prints the released block on stdout (the release note of step 5). If Node is not available or the script exits 4, apply them by hand:
 
 1. In `docs/release/CHANGELOG.md`: rename `## [Unreleased]` content into a new block `## [NEW] - <YYYY-MM-DD>` (keep the category order Added/Changed/Fixed/Removed/Security), and insert a fresh empty `## [Unreleased]` above it.
 2. Bump the **canonical** version: `package.json` `"version"` → `NEW`.
 3. Sync the **mirror**: `src/shared/config.ts` `APP_VERSION` → `NEW` (must equal `package.json`).
-4. Update the README **title line** to the new version: `# [APP_NAME] — v[NEW]` — a **targeted edit** of that single line, never a full README regeneration (`@rules/readme.md §When to refresh`).
+4. Update the README **title line** to the new version: `# [APP_NAME] — v[NEW]` — a **targeted edit** of that single line, never a full README regeneration (`@references/rules/readme.md §When to refresh`).
 5. Do **not** touch `docs/specs/`, the rest of the README (only the title line above moves), or the app `CLAUDE.md` origin (that records the framework version, not the app version).
 
 ## Step 5 — Verify + hand off
 
-1. Apply `@rules/verification.md` version consistency: the top released version == `package.json` `"version"` == `config.ts APP_VERSION`; the README title line shows `v[NEW]`; `[Unreleased]` reset empty.
+1. Apply `@references/rules/verification.md` version consistency: the top released version == `package.json` `"version"` == `config.ts APP_VERSION`; the README title line shows `v[NEW]`; `[Unreleased]` reset empty.
 2. Output the cut version block verbatim in a fenced markdown snippet — ready to paste into a GitHub release.
 3. Remind the user that committing and tagging are theirs to do (this skill never commits): e.g. `git commit -am "release: vNEW"` then `git tag vNEW`.
 

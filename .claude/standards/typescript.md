@@ -1,6 +1,6 @@
 # TypeScript strict - official standards
 
-> Entries taken from the official TypeScript documentation. Cited by plan sub-tasks (`@rules/plan.md` § 4) as `standards/typescript.md` § `<ID>`; read the cited entry only, never the whole file. The rules win: when an entry says `Rule:`, apply the rule section, the entry only gives its official origin. Version and check date: `standards/INDEX.md`.
+> Entries taken from the official TypeScript documentation. Cited by plan sub-tasks (`@references/rules/plan.md` § 4) as `standards/typescript.md` § `<ID>`; read the cited entry only, never the whole file. The rules win: when an entry says `Rule:`, apply the rule section, the entry only gives its official origin. Version and check date: `standards/INDEX.md`.
 
 ### TS-01 - `strict` turns on the strict family
 
@@ -8,7 +8,7 @@
 
 - Source: https://www.typescriptlang.org/tsconfig/#strict
 - [vérif 2026-12-06]
-- Rule: `@rules/config.md` § TypeScript
+- Rule: `@references/rules/config.md` § TypeScript
 
 ### TS-02 - No implicit `any`
 
@@ -16,7 +16,7 @@ With `noImplicitAny`, TypeScript errors wherever it would otherwise infer `any`;
 
 - Source: https://www.typescriptlang.org/tsconfig/#noImplicitAny
 - [vérif 2026-12-06]
-- Rule: `@rules/config.md` § TypeScript
+- Rule: `@references/rules/config.md` § TypeScript
 
 ### TS-03 - `null` and `undefined` are their own types
 
@@ -38,7 +38,7 @@ Under `strictNullChecks`, `null` and `undefined` have distinct types: using them
 
 - Source: https://www.typescriptlang.org/tsconfig/#noUnusedParameters
 - [vérif 2026-12-06]
-- Rule: `@rules/config.md` § TypeScript
+- Rule: `@references/rules/config.md` § TypeScript
 
 ### TS-06 - Narrow with `typeof`, `in` and `instanceof`
 
@@ -53,7 +53,7 @@ A validator returning `value is Type` is a type predicate: TypeScript narrows th
 
 - Source: https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates
 - [vérif 2026-12-06]
-- Rule: `@rules/security.md` § 3. IPC input validation (main side, in the controllers)
+- Rule: `@references/rules/security.md` § 3. IPC input validation (main side, in the controllers)
 
 ### TS-08 - Discriminated unions
 
@@ -61,7 +61,7 @@ Give each member of a union a shared literal property (such as `kind`, or `ok: t
 
 - Source: https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions
 - [vérif 2026-12-06]
-- Rule: `@rules/errors.md` § IPC result contract
+- Rule: `@references/rules/errors.md` § IPC result contract
 
 ### TS-09 - Type assertions do not check anything
 

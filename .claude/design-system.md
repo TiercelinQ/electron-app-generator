@@ -22,7 +22,7 @@
 | v1.1    | 2026-06-14 | line-height · dark semantic backgrounds · `color-scheme` · WCAG AA target · layering scale |
 | v1.0    | initial    | CSS custom properties port: typography, colors, spacing, components, states |
 
-> The Python `design-system.md v2.1` shares the palette, the derivation model and every token value below, the AA floor (§2) included. The Flutter `design-system.md v2.1` shares the default-palette values but not the 2026-11-28 AA floor, so its derived tokens can differ for another accent. Per-file versions: CSS rules in `rules/css.md`, layout in `layout.md`.
+> The Python `design-system.md v2.1` shares the palette, the derivation model and every token value below, the AA floor (§2) included. The Flutter `design-system.md v2.1` shares the default-palette values but not the 2026-11-28 AA floor, so its derived tokens can differ for another accent. Per-file versions: CSS rules in `references/rules/css.md`, layout in `layout.md`.
 
 Every generated application references the active version in its `README.md`.
 
@@ -323,7 +323,7 @@ Default palette (accent H 207) computed hex:
 ::selection { background: var(--selection-bg); color: var(--selection-text); }
 ```
 
-> `--text-on-primary` (Primary button) and `--text-on-danger` (Danger button) replace the literal `#FFFFFF` in button rules, keeping `styles.css` free of literal values (`rules/css.md`). They stay separate tokens so a custom accent dark enough to need a near-black `--text-on-primary` does not drag the Danger button along (the danger fill keeps white text in both themes).
+> `--text-on-primary` (Primary button) and `--text-on-danger` (Danger button) replace the literal `#FFFFFF` in button rules, keeping `styles.css` free of literal values (`references/rules/css.md`). They stay separate tokens so a custom accent dark enough to need a near-black `--text-on-primary` does not drag the Danger button along (the danger fill keeps white text in both themes).
 
 ---
 

@@ -9,7 +9,7 @@
 | CSV         | `node:fs` + a parser val. Phase 1 | direct in the models  |
 | none        | —                        | —                              |
 
-All DB access lives in the **main process** (`src/main/models/`) — never in the renderer or preload. The renderer reaches data only through IPC (`@rules/mvc.md`).
+All DB access lives in the **main process** (`src/main/models/`) — never in the renderer or preload. The renderer reaches data only through IPC (`@references/rules/mvc.md`).
 
 ---
 
@@ -104,7 +104,7 @@ runMigrations();
 
 ## JSON / CSV mode (no DBMS)
 
-- Storage under `app.getPath("userData")` — never in the install folder (`@rules/security.md`).
+- Storage under `app.getPath("userData")` — never in the install folder (`@references/rules/security.md`).
 - A model module encapsulates its file path; reads/writes are atomic where possible.
 - No versioned migrations in JSON/CSV — explicit conversion on load if the shape changes.
 
@@ -112,7 +112,7 @@ runMigrations();
 
 ## Seed data (if DB ≠ none)
 
-Delivered by the seed task of the creation plan (`@rules/plan.md` § 5, after the feature tasks) as a standalone script `scripts/seed.ts` with the `"seed": "tsx scripts/seed.ts"` (or `electron-vite`-run equivalent) script in `package.json` (`npm run seed`):
+Delivered by the seed task of the creation plan (`@references/rules/plan.md` § 5, after the feature tasks) as a standalone script `scripts/seed.ts` with the `"seed": "tsx scripts/seed.ts"` (or `electron-vite`-run equivalent) script in `package.json` (`npm run seed`):
 - Single responsibility: populate the DB with a coherent demo dataset via the main-process models (`src/main/models/`) / `getDb()`, never raw SQL outside `db.ts`.
 - Idempotent: check the target tables are empty before inserting; re-running must not duplicate rows.
 - FK integrity: insert parents before children, reuse the returned ids.
@@ -125,10 +125,10 @@ Delivered by the seed task of the creation plan (`@rules/plan.md` § 5, after th
 
 - **Do not** access the DB from the renderer or preload — main process only, via IPC.
 - **Do not** call `new Database(...)` outside `src/main/models/db.ts`.
-- **Do not** build a query by string concatenation — always `prepare(...)` with `?` params (`@rules/security.md`).
+- **Do not** build a query by string concatenation — always `prepare(...)` with `?` params (`@references/rules/security.md`).
 - **Do not** `SELECT *` without justification (list the columns).
 - **Do not** write an automatic `down` migration.
 
 ## Integrity verification
 
-Detailed in `@rules/verification.md`. Key points (if DB ≠ none): `db.ts` single access point present; `migrations.ts` present and called in `src/main/index.ts` before the window; `config.DB_SCHEMA_VERSION` consistent with `max(MIGRATIONS)`; no DB access outside `models/`; SQL 100% parameterized.
+Detailed in `@references/rules/verification.md`. Key points (if DB ≠ none): `db.ts` single access point present; `migrations.ts` present and called in `src/main/index.ts` before the window; `config.DB_SCHEMA_VERSION` consistent with `max(MIGRATIONS)`; no DB access outside `models/`; SQL 100% parameterized.

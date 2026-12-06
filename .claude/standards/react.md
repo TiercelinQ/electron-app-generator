@@ -1,6 +1,6 @@
 # React 19 - official standards
 
-> Entries taken from the official React documentation (react.dev). Cited by plan sub-tasks (`@rules/plan.md` § 4) as `standards/react.md` § `<ID>`; read the cited entry only, never the whole file. The rules win: when an entry says `Rule:`, apply the rule section, the entry only gives its official origin. Version and check date: `standards/INDEX.md`.
+> Entries taken from the official React documentation (react.dev). Cited by plan sub-tasks (`@references/rules/plan.md` § 4) as `standards/react.md` § `<ID>`; read the cited entry only, never the whole file. The rules win: when an entry says `Rule:`, apply the rule section, the entry only gives its official origin. Version and check date: `standards/INDEX.md`.
 
 ### RCT-01 - Components and Hooks are pure
 
@@ -99,7 +99,7 @@ An Error Boundary is a class component; it catches errors thrown during renderin
 
 - Source: https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary
 - [vérif 2026-12-06]
-- Rule: `@rules/errors.md` § Rules
+- Rule: `@references/rules/errors.md` § Rules
 
 ### RCT-15 - Strict Mode and the React ESLint plugin
 
@@ -107,4 +107,4 @@ React strongly recommends Strict Mode together with React's ESLint plugin to cat
 
 - Source: https://react.dev/reference/rules
 - [vérif 2026-12-06]
-- Rule: `@rules/config.md` § Dependency versioning
+- Rule: `@references/rules/config.md` § Dependency versioning

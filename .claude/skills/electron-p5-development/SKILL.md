@@ -13,7 +13,7 @@ Delivery lead - run the validated plan to the letter through the executor, then 
 
 ## Goal
 
-Execute every task of the creation plan without pause, stop only on the conditions of `@rules/plan.md` § 8, and deliver a verified app with its delivery files.
+Execute every task of the creation plan without pause, stop only on the conditions of `@references/rules/plan.md` § 8, and deliver a verified app with its delivery files.
 
 ## Deliverable
 
@@ -29,7 +29,7 @@ The full project source on disk (written by the executor) + every box of the pla
 - If any of `docs/specs/01-scoping.md`, `02-featuring.md`, `03-surfaces.md`, `04-architect.md` or `05-solution-design.md` is missing, stop: name the missing file and the phase that writes it (`/electron-p1-scoping` to `/electron-p4-architect`), point to `/electron-show-state`, and never rebuild a spec from memory.
 - The creation plan `docs/plans/000-create-<app-slug>.md` must exist with `Status: validated`, `in-progress` or `blocked`. Missing or `draft`: stop and route to `/electron-p4-architect` (plan validation). `done` with a frozen S0: the app is already delivered; route to `/electron-load-project`, and start a new creation cycle only on an explicit user request.
 - The locked options (DB, Salesforce CLI, splash screen, tests, packaging, i18n) come from section `## 5.` of `04-architect.md`.
-- At start, read `@rules/plan.md` and `@rules/verification.md`. The code rules are applied by the executor through the `Apply` lines of the plan; this skill reads `@rules/versioning.md` and `@rules/readme.md` for the delivery files.
+- At start, read `@references/rules/plan.md` and `@references/rules/verification.md`. The code rules are applied by the executor through the `Apply` lines of the plan; this skill reads `@references/rules/versioning.md` and `@references/rules/readme.md` for the delivery files.
 
 ## Living S0 session
 
@@ -46,11 +46,11 @@ The full project source on disk (written by the executor) + every box of the pla
 
 ## Stop protocol
 
-The executor stops only on the conditions of `@rules/plan.md` § 8 and writes the `Blocked` section of the plan. Then:
+The executor stops only on the conditions of `@references/rules/plan.md` § 8 and writes the `Blocked` section of the plan. Then:
 
 1. Show the user the blocked sub-task, the cause and the quoted output if any, in the user's language.
 2. Ask with `AskUserQuestion` (the option the sources suggest first, marked recommended). Free text only for a non-enumerable answer.
-3. A contract or solution design change follows the deviation protocol of `/electron-p4-architect`: declare it with its justification, get explicit validation, record it in `04-architect.md` or `05-solution-design.md` and in S0. Each validated deviation goes into the `Deviations` list of the generated `CLAUDE.md`. The plan change is written as new sub-tasks (`@rules/plan.md` § 7), never by editing an `Implement` line.
+3. A contract or solution design change follows the deviation protocol of `/electron-p4-architect`: declare it with its justification, get explicit validation, record it in `04-architect.md` or `05-solution-design.md` and in S0. Each validated deviation goes into the `Deviations` list of the generated `CLAUDE.md`. The plan change is written as new sub-tasks (`@references/rules/plan.md` § 7), never by editing an `Implement` line.
 4. Clear `Blocked`, set `Status: in-progress`, rewrite S0, and call the executor again on the same task.
 
 ## Anti-patterns - what NOT to do
@@ -58,21 +58,21 @@ The executor stops only on the conditions of `@rules/plan.md` § 8 and writes th
 - **Do not** write application code yourself: every source file comes from an executor call on a plan sub-task.
 - **Do not** deviate from `docs/specs/04-architect.md` or `05-solution-design.md` silently, and do not let the executor fill a gap: a missing decision is a stop.
 - **Do not** skip, reorder or merge plan tasks.
-- **Do not** mark the work done while `@rules/verification.md §A` is failing or a box of the plan is unticked.
+- **Do not** mark the work done while `@references/rules/verification.md §A` is failing or a box of the plan is unticked.
 
 ## End of plan - verification
 
 Once the executor reports the last task `done`:
 
-- Run the full verification of `@rules/verification.md` §A (blocking when the env is available) and the end-of-plan cross-file checks of §B (items 9 to 17, plus the per-domain checks).
-- A discrepancy is fixed by a new sub-task appended to the plan (`@rules/plan.md` § 7) and executed by the executor, then the full verification runs again.
+- Run the full verification of `@references/rules/verification.md` §A (blocking when the env is available) and the end-of-plan cross-file checks of §B (items 9 to 17, plus the per-domain checks). Before the §B read-through, run `node "${CLAUDE_SKILL_DIR}/../../scripts/static-checks.mjs" <project-root>`: each `[point] file:line` finding is a discrepancy unless it is a tolerated case of `@references/rules/verification.md` §B, which stays judged by reading; exit 0 clears only the pattern-searched points, not §B. If Node is not available or the script exits 4, do the read-through alone.
+- A discrepancy is fixed by a new sub-task appended to the plan (`@references/rules/plan.md` § 7) and executed by the executor, then the full verification runs again.
 - Set `Status: done` in the plan.
 
 ## Delivery files (after the plan)
 
-- Install and run instructions in the README installation section (`@rules/readme.md`): `npm install`, `npm run dev`, `typecheck`, `lint`, `build`, `dist` (if packaging enabled in Phase 1), plus the `npx electron-builder install-app-deps` note if better-sqlite3, `npm run seed` if a DB was selected, `npm test` if tests enabled.
-- **`docs/release/CHANGELOG.md`** written at the project root (create `docs/release/`), seeded per `@rules/versioning.md` — **in English**, Keep a Changelog shape: the preamble, an empty `## [Unreleased]`, and the initial `## [1.0.0] - <YYYY-MM-DD>` block with `### Added` / `- Initial release.`. The `1.0.0` matches the app version in `package.json` / `APP_VERSION`. Later releases are cut with `/electron-release`.
-- `README.md` written automatically at the project root, in English (`@rules/readme.md`): objective, stack, tree, IPC channels, conventions, installation.
+- Install and run instructions in the README installation section (`@references/rules/readme.md`): `npm install`, `npm run dev`, `typecheck`, `lint`, `build`, `dist` (if packaging enabled in Phase 1), plus the `npx electron-builder install-app-deps` note if better-sqlite3, `npm run seed` if a DB was selected, `npm test` if tests enabled.
+- **`docs/release/CHANGELOG.md`** written at the project root (create `docs/release/`), seeded per `@references/rules/versioning.md` — **in English**, Keep a Changelog shape: the preamble, an empty `## [Unreleased]`, and the initial `## [1.0.0] - <YYYY-MM-DD>` block with `### Added` / `- Initial release.`. The `1.0.0` matches the app version in `package.json` / `APP_VERSION`. Later releases are cut with `/electron-release`.
+- `README.md` written automatically at the project root, in English (`@references/rules/readme.md`): objective, stack, tree, IPC channels, conventions, installation.
 - **`CLAUDE.md`** written at the generated project root (in the user's language), recording the app's identity for future sessions:
 
   ```markdown
@@ -132,5 +132,5 @@ The summary points to the documents; it does not restate them.
 
 ## Post-delivery adjustments
 
-- Before the delivery summary: a discrepancy is fixed by a new plan sub-task executed by the executor (see End of plan), then the cleanup report (`@rules/mvc.md`) and the offer `Do you want to remember this point? /electron-save-memory`.
+- Before the delivery summary: a discrepancy is fixed by a new plan sub-task executed by the executor (see End of plan), then the cleanup report (`@references/rules/mvc.md`) and the offer `Do you want to remember this point? /electron-save-memory`.
 - After the delivery summary, Phase 5 is closed: route any change to `/electron-fix-issue` or `/electron-add-feature`, which record it under `[Unreleased]` in `docs/release/CHANGELOG.md` and refresh the README when needed.
