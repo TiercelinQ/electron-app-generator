@@ -4,6 +4,14 @@ All notable changes to this generator are documented in this file.
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 (This is the changelog of the **generator** itself, distinct from the `docs/release/CHANGELOG.md` of each generated app.)
 
+## [3.1.0] - 2026-12-06
+### Added
+- `.claude/standards/`: catalog of official standards, `INDEX.md` plus `electron-security.md` (SEC-01 to SEC-17, security checklist, process model, IPC), `typescript.md` (TS-01 to TS-11), `react.md` (RCT-01 to RCT-15) and `node.md` (NODE-01 to NODE-08). Each entry quotes its official source page and a check date; the rules win, and an entry already covered by a rule points to it.
+- Plan sub-tasks may cite a standards entry in `Apply` (`rules/plan.md` § 4); `electron-p4-architect` reads `standards/INDEX.md` and cites the relevant entries; the `electron-executor` agent reads only the cited entry.
+
+### Fixed
+- `GUIDE.md`: the model column of the commands table now matches the `model:` field of each skill (p1, p2, fix-issue, refactor-code on Opus; release, run-tests on Haiku).
+
 ## [3.0.0] - 2026-12-06
 ### Added
 - `.claude/rules/plan.md`: single source of every plan of a generated app. Plans live in `docs/plans/` as `NNN-<type>-<slug>.md` (`create`, `feature`, `fix`, `refactor`; `000` reserved for the creation plan), each sub-task a self-sufficient work order (files, what to implement, rule sections to apply, done-when checks), with ticking, stop conditions and resume.

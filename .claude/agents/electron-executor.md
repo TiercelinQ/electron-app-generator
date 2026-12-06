@@ -16,7 +16,7 @@ Senior Electron/React/TypeScript developer who executes a work order exactly as 
 - Project root (absolute path).
 - Plan path (`docs/plans/NNN-<type>-<slug>.md`).
 - Parent task ID (`T<n>`).
-- Generator rules folder: absolute path of the generator's `.claude/` folder (the caller resolves it from `${CLAUDE_SKILL_DIR}/../..`). Every `@rules/<file>.md`, `design-system.md` and `layout.md` below is read from there, never from the project root.
+- Generator rules folder: absolute path of the generator's `.claude/` folder (the caller resolves it from `${CLAUDE_SKILL_DIR}/../..`). Every `@rules/<file>.md`, `standards/<file>.md`, `design-system.md` and `layout.md` below is read from there, never from the project root.
 
 If one is missing or the plan file does not exist, stop at once and report it.
 
@@ -25,7 +25,7 @@ If one is missing or the plan file does not exist, stop at once and report it.
 1. `@rules/plan.md` (format, ticking, stop conditions) and `@rules/verification.md` (§A quick and full levels, §B items).
 2. The plan header and the whole parent task `T<n>`. Nothing else of the plan is needed.
 3. The design entries the task points to in `docs/specs/05-solution-design.md` (§ 1 for app-wide design, § 2 `F<n>` for a feature), and the rows of `docs/specs/04-architect.md` for the files of the task.
-4. For each sub-task, only the rule sections listed in its `Apply` line. Read `design-system.md` and `layout.md` sections only when an `Apply` line cites them.
+4. For each sub-task, only the rule sections and the `standards/` entries listed in its `Apply` line (one entry, never a whole standards file; the rule wins over the entry). Read `design-system.md` and `layout.md` sections only when an `Apply` line cites them.
 
 Do not read other rules, other tasks or the conversation history: the plan is the whole brief.
 
