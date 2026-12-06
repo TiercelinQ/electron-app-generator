@@ -55,7 +55,7 @@ Each sub-task is a self-sufficient work order. The executor reads it, the design
 
 - **Files**: exact paths, each present in the contract tree (`04-architect.md` § 1). A file absent from the contract is a contract deviation, decided by the architect before the plan is validated, never by the executor.
 - **Implement**: what to write, precise enough to leave no choice: public signatures, IPC channel names, payload shapes and their validation, error cases and the toast each one raises, copied or referenced from `05-solution-design.md` (§ 1 for app-wide design, § 2 `F<n>` for a feature). Forbidden wording: "as needed", "etc.", "handle errors" without naming them, "choose a suitable...".
-- **Apply**: the rule sections that govern this change, cited by file and heading (e.g. `@rules/errors.md` § IPC result contract, `@rules/security.md` § 3. IPC input validation). The executor loads only these sections, plus the always-on reminders of section 5.
+- **Apply**: the rule sections that govern this change, cited by file and heading (e.g. `@rules/errors.md` § IPC result contract, `@rules/security.md` § 3. IPC input validation). When an official standard governs the change, `Apply` also cites its entry, `standards/<file>.md` § `<ID>` (catalog: `standards/INDEX.md`); the rule wins over the entry. The executor loads only these sections and entries, plus the always-on reminders of section 5.
 - **Done when**: the `verification.md` §B items to read through for this sub-task, plus any specific check (e.g. "channel declared in `ipc-channels.ts` and exposed in the preload").
 - Size: one coherent change, usually 1 to 3 files. A sub-task never spans two features.
 

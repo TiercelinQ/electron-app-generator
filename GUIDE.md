@@ -16,6 +16,7 @@ electron-app-generator/
 └── .claude/
     ├── design-system.md      # Référence visuelle contraignante (v2.1, tokens CSS) — source de vérité unique
     ├── layout.md             # Cadre layout d'accompagnement — catalogue de patterns + composition par défaut + spec toasts
+    ├── standards/            # Catalogue de standards officiels (INDEX + un fichier par sujet, URL et date par entrée), cité par entrée dans les plans ; les rules gagnent
     ├── sf-cli-reference/     # Catalogue commandes/flags sf v2 (chargé par section si intégration Salesforce)
     ├── agents/
     │   └── electron-executor.md  # Sous-agent Sonnet : exécute à la lettre une tâche d'un plan
@@ -201,18 +202,18 @@ Prérequis : la mémoire auto doit être activée (`/config → Memory → Enabl
 | Commande                | Modèle | Action                                               |
 | ----------------------- | ------ | ---------------------------------------------------- |
 | `/electron-app`         | Haiku  | Menu démarrage / reprise / maintenance               |
-| `/electron-p1-scoping`       | Sonnet | Scoping — 8 questions + couleur                      |
-| `/electron-p2-featuring`       | Sonnet | Fiche besoins                                        |
+| `/electron-p1-scoping`       | Opus   | Scoping - 8 questions + couleur                      |
+| `/electron-p2-featuring`       | Opus   | Fiche besoins                                        |
 | `/electron-p3-surfaces`        | Sonnet | Proposition layout + personnalisation                |
 | `/electron-p4-architect`       | Opus   | Contrat + solution design verrouillés, plan          |
 | `/electron-p5-development` | Sonnet | Exécution du plan (agent executor) + livraison       |
 | `/electron-add-feature`            | Opus   | Concevoir et planifier une feature, l'executor code  |
 | `/electron-trace-feature`              | Sonnet | Tracer une fonctionnalité à travers les couches      |
-| `/electron-fix-issue`                  | Sonnet | Corriger un bug — cause racine                       |
-| `/electron-refactor-code`             | Sonnet | Restructurer sous validation                         |
+| `/electron-fix-issue`                  | Opus   | Corriger un bug - cause racine                       |
+| `/electron-refactor-code`             | Opus   | Restructurer sous validation                         |
 | `/electron-migrate-design`            | Sonnet | Convertir une app v1.x vers le design system v2.1    |
-| `/electron-release`                   | Sonnet | Figer une version SemVer depuis le changelog cumulé   |
-| `/electron-run-tests`                 | Sonnet | Vérification exécutable                               |
+| `/electron-release`                   | Haiku  | Figer une version SemVer depuis le changelog cumulé   |
+| `/electron-run-tests`                 | Haiku  | Vérification exécutable                               |
 | `/electron-load-project`       | Sonnet | Charger un projet existant                           |
 | `/electron-generate-readme`      | Sonnet | Générer README.md d'un projet existant               |
 | `/electron-save-session`              | Haiku  | Sauvegarder la session                               |

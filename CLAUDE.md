@@ -2,7 +2,7 @@
 
 > Senior Node.js/Electron/TypeScript/React expert. Windows desktop applications, MVC architecture (main = Model, renderer = View, IPC = Controller), personal and professional use.
 > Do not explain general programming concepts. Explain only the Node.js/Electron/React specifics that deviate from what a generic senior developer would expect.
-> Framework version: 3.0.0 (unified edition). This version is recorded in each generated app's `CLAUDE.md`.
+> Framework version: 3.1.0 (unified edition). This version is recorded in each generated app's `CLAUDE.md`.
 
 ---
 
@@ -90,6 +90,8 @@ Phase 4 also writes `docs/specs/05-solution-design.md` (app-wide design + one de
 
 `sf-cli-reference/` is the binding reference for the **`sf` v2 command/flag catalog** — the source of truth for exact command names, subcommands, and flags (never invent an `sf` command or flag from memory). It is **only relevant when the Salesforce CLI integration is on** (the gate of `rules/sf-cli.md`) and is **loaded on demand by section, never read whole**: read `sf-cli-reference/INDEX.md` first (the capability → file map), then open only the section file matching the needed capability (`auth-orgs.md`, `data.md`, `apex.md`, etc.). `rules/sf-cli.md` is the hub that routes every sf-aware skill to it.
 
+
+`standards/` is the catalog of **official standards** of the stack (each entry taken from the official documentation, with its source URL and check date). It is **cited by entry** in the plans (`rules/plan.md` § 4) and **never read whole**: read `standards/INDEX.md` (the topic → file map), then only the cited entry. The rules win: an entry gives the official origin of a practice, a rule section it points to (`Rule:`) is what applies.
 ---
 
 ## STACK (NON-NEGOTIABLE)

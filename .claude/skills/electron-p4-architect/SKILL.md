@@ -25,7 +25,7 @@ Produce a complete, unambiguous contract and solution design that leave no decis
 
 **Preconditions** - `docs/specs/01-scoping.md`, `02-featuring.md` and `03-surfaces.md` must exist. If one is missing: stop, name the missing file and the phase that writes it, and point to `/electron-show-state`. Never rebuild a missing spec from memory. If `docs/specs/04-architect.md` already exists, ask with `AskUserQuestion` before going further: `Keep the existing contract (recommended)` / `Rebuild it`. Same question for `docs/specs/05-solution-design.md` and for `docs/plans/000-create-*.md` when they exist; rebuilding the contract rebuilds the design and the plan too.
 
-At start: read `@rules/mvc.md` (tree, MVC conventions), `@rules/css.md` (tokens → CSS) and `@rules/plan.md` (plan format, work-order anatomy). Read `@rules/errors.md`, `@rules/security.md` and `@rules/db.md` (if DB) before writing the solution design: its entries apply them. **If the Salesforce CLI integration is on (Phase 1), also read @rules/sf-cli.md** (runner, channels, Org Manager scaffold). Read `docs/specs/01-scoping.md` through `03-surfaces.md` for the validated decisions (the derived palette is in `01-scoping.md`). From the binding references, read only what the contract needs: `design-system.md` §2 to §4 and §13 (token names), `layout.md` §1 and §12 (global structure, composition patterns). Open another section only when a row of the contract depends on it.
+At start: read `@rules/mvc.md` (tree, MVC conventions), `@rules/css.md` (tokens → CSS) and `@rules/plan.md` (plan format, work-order anatomy) and `standards/INDEX.md` (official standards catalog, cited by entry in the plan). Read `@rules/errors.md`, `@rules/security.md` and `@rules/db.md` (if DB) before writing the solution design: its entries apply them. **If the Salesforce CLI integration is on (Phase 1), also read @rules/sf-cli.md** (runner, channels, Org Manager scaffold). Read `docs/specs/01-scoping.md` through `03-surfaces.md` for the validated decisions (the derived palette is in `01-scoping.md`). From the binding references, read only what the contract needs: `design-system.md` §2 to §4 and §13 (token names), `layout.md` §1 and §12 (global structure, composition patterns). Open another section only when a row of the contract depends on it.
 
 Present (in the user's language, as plain Markdown — never inside a code block):
 
@@ -108,7 +108,7 @@ Like the contract, the solution design is **locked**: any later change follows t
 
 ## Write the plan
 
-Once validation 1/2 is given, derive `docs/plans/000-create-<app-slug>.md` from the contract and the solution design, following `@rules/plan.md` (§ 5 creation plan, § 4 work-order anatomy). The plan adds no decision: every `Files`, `Implement` and `Apply` line traces to the contract, the design or a rule. `Status: draft`.
+Once validation 1/2 is given, derive `docs/plans/000-create-<app-slug>.md` from the contract and the solution design, following `@rules/plan.md` (§ 5 creation plan, § 4 work-order anatomy). The plan adds no decision: every `Files`, `Implement` and `Apply` line traces to the contract, the design or a rule. In `Apply`, cite next to the rule sections the `standards/` entries that govern the sub-task (open only the entries the `INDEX.md` map points to). `Status: draft`.
 
 Announce it in the user's language: the list of parent tasks (`T<n> - <title>`, sub-task count), then the path of the plan file.
 

@@ -159,6 +159,7 @@ All generated apps share the same visual system, defined in `.claude/design-syst
 - `.claude/rules/` - domain rules:
   - `mvc.md` · `css.md` · `errors.md` · `security.md` · `config.md` · `db.md` · `sf-cli.md` (opt-in) · `splash.md` (opt-in) · `tests.md` (opt-in) · `logging.md` · `readme.md` · `versioning.md`
   - `verification.md` - single source of truth for executable + static checks
+- `.claude/standards/` - official standards catalog (INDEX + one file per topic, source URL and check date per entry), cited by entry in the plans; the rules win
 - `.claude/sf-cli-reference/` - `sf` v2 command/flag catalog (loaded by section when the Salesforce integration is on)
 
 ---
