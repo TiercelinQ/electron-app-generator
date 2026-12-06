@@ -1,6 +1,6 @@
 ---
 name: electron-p1-scoping
-description: Phase 1 of the Electron app generation cycle — scoping in up to 8 questions (incl. application icon, packaging, and a conditional Salesforce CLI opt-in shown only when the objective mentions Salesforce), project folder creation, full color palette choice, calibration announcement (number of batches), and writing of the scoping spec.
+description: Phase 1 of the Electron app generation cycle - scoping in up to 8 questions (incl. application icon, packaging, and a conditional Salesforce CLI opt-in shown only when the objective mentions Salesforce), project folder creation, full color palette choice, and writing of the scoping spec.
 model: claude-opus-5-5
 effort: high
 ---
@@ -65,26 +65,15 @@ After the answers, propose the **palette** with `AskUserQuestion` (single questi
 - If the script cannot run, derive and check by hand from `design-system.md §2` and `§12`, and say so.
 - The global `design-system.md` stays unchanged.
 
-## 3. Provisional calibration — announced at the end of Phase 1
-
-Apply the CALIBRATION table in `CLAUDE.md` (canonical source) — it holds the size thresholds, the batch counts, and the +1 batch when tests are enabled; do not restate them here. The Salesforce CLI integration adds files (runner + Org Manager controller/view/channels) and pushes the size up (no dedicated batch — the runner ships in Batch 1).
-
-Announce it as **provisional** (template, rendered in the user's language):
-
-Provisional calibration: [Small | Medium/Large] — [N] batches (incl. 1 test batch if enabled)
-(Confirmed at the end of Phase 2, after counting the real features.)
-
-The real feature count is not known yet (features are elicited in Phase 2). The calibration is **confirmed and locked at the end of Phase 2**, on the v1.0 feature count.
-
-## 4. Libraries
+## 3. Libraries
 
 Ask only when the objective implies a need outside the stack (charts, zod…): after the palette, propose it with `AskUserQuestion`. Otherwise record none. A library is validated here — none can be added later without a declaration protocol.
 
-## 5. Write the spec
+## 4. Write the spec
 
-If `docs/specs/01-scoping.md` already exists, ask before overwriting it. Write `docs/specs/01-scoping.md` (in the user's language) capturing: objective, DB choice, persistent preferences, i18n, tests, icon, packaging, Salesforce CLI integration (Yes/No), the **palette** (preset name or custom accent; any explicit overrides; the derived accent stops, tinted neutrals for both themes, text-on-primary, and per-project semantic colors) and the contrast-check result, validated libraries, and the provisional calibration (size + number of batches — confirmed in Phase 2). If `docs/specs/` does not exist yet, create it (it will live in the generated project root).
+If `docs/specs/01-scoping.md` already exists, ask before overwriting it. Write `docs/specs/01-scoping.md` (in the user's language) capturing: objective, DB choice, persistent preferences, i18n, tests, icon, packaging, Salesforce CLI integration (Yes/No), the **palette** (preset name or custom accent; any explicit overrides; the derived accent stops, tinted neutrals for both themes, text-on-primary, and per-project semantic colors) and the contrast-check result, and validated libraries. If `docs/specs/` does not exist yet, create it (it will live in the generated project root).
 
-## 6. Validation
+## 5. Validation
 
 Show the on-screen summary (the parameters written to the spec, one line each, in the user's language), then ask with `AskUserQuestion`: `Validate` (recommended) · `Adjust`. On `Adjust`, collect the change as free text, update the spec, and ask again.
 

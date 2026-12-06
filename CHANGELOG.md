@@ -4,6 +4,21 @@ All notable changes to this generator are documented in this file.
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 (This is the changelog of the **generator** itself, distinct from the `docs/release/CHANGELOG.md` of each generated app.)
 
+## [3.0.0] - 2026-12-06
+### Added
+- `.claude/rules/plan.md`: single source of every plan of a generated app. Plans live in `docs/plans/` as `NNN-<type>-<slug>.md` (`create`, `feature`, `fix`, `refactor`; `000` reserved for the creation plan), each sub-task a self-sufficient work order (files, what to implement, rule sections to apply, done-when checks), with ticking, stop conditions and resume.
+- `.claude/agents/electron-executor.md`: Sonnet sub-agent that executes one parent task of a validated plan to the letter, ticks each sub-task, runs the quick verification and reports; it never guesses a missing decision, it stops.
+- `electron-p4-architect` writes `docs/specs/05-solution-design.md` (app-wide design + one design entry per feature: components, signatures, IPC payloads and validation, error cases and toasts, data flow, acceptance criteria, tests), locked with the contract, then derives the creation plan `docs/plans/000-create-<app-slug>.md`. Two blocking validations: contract + solution design, then plan.
+- `check-contract.mjs` reports a missing `05-solution-design.md` or a missing section 1, section 2 or feature entry.
+- `verification.md` §A classifies the commands as quick (typecheck + lint) or full, with their cadence inside a plan; §B checks the solution design and the plan at the end of the plan.
+
+### Changed
+- **BREAKING:** batches and calibration are removed (`## CALIBRATION`, the batch tables of `rules/mvc.md`, the tests batch, `Batch N/[total]`). The creation plan runs T1 foundations (`package.json`, tsconfig, ESLint, `ensure-electron.cjs`, `npm install`), T2 application core, option tasks, then one task per feature end to end with its tests sub-task.
+- `electron-p5-development` runs the creation plan through the executor (one call per parent task, no pause, stop only on a blocking condition), then writes the delivery files. The detail it carried moved to the rules: `src/main/index.ts` init order to `rules/mvc.md` § Main entry init order, foundations and options to `rules/plan.md` § 5.
+- `electron-add-feature` moves to Opus and designs only: contract diff, design entry in `05`, feature plan, then the executor writes the code. `electron-fix-issue` and `electron-refactor-code` write a fix or refactor plan and delegate the code to the executor.
+- S0 is living: created at the start of Phase 5, rewritten at each new element and each stop, frozen at delivery; Phase 5 resumes from it instead of overwriting it. `electron-save-session` template rewritten (active plan and progress, plans list, validated deviations, no calibration); `electron-show-state`, `electron-load-project` and `electron-app` read `docs/plans/`.
+- `electron-p1-scoping` and `electron-p2-featuring` no longer announce a calibration.
+
 ## [2.4.0] - 2026-12-05
 ### Added
 - `.claude/scripts/write-delivery-files.mjs` and `.claude/templates/delivery/` (`settings.delivered.json`, `stop-lint.cjs`): Phase 5 writes the delivered `.claude/settings.json` from the template (`--sf` adds `Bash(sf:*)`, `--stop-guard` ships the optional lint guard) instead of copying a JSON block from the skill. Tested on fixtures only.

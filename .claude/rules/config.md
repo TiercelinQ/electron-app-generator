@@ -101,7 +101,7 @@ Versioning notes:
 - `typescript ^6.0.0`: `moduleResolution: classic` removed (electron-vite uses `bundler` → no impact) and `esModuleInterop: false` forbidden (already true by default) — both fine here. **The binding constraint is `typescript-eslint`'s TypeScript peer range (`>=4.8.4 <6.1.0` for v8, see below): pin TypeScript inside it.** TS **6.0.x shipped stable** and is supported; the registry `latest` is now **7.x** (native/Go-port line), which typescript-eslint 8 does **not** support — so pin `^6.0.0`, not `latest` / `^7`, until a typescript-eslint major widens the range. Re-verify at generation (`npm view typescript dist-tags`, `npm view typescript-eslint peerDependencies`) — the numbers move.
 - `eslint ^9.39.0`: flat config mandatory (`eslint.config.mjs` — already the format used). Requires Node ≥ 20.19. **Not `^10`**, despite ESLint 10 being the registry `latest` and `typescript-eslint ^8` accepting it (peer `^8.57.0 || ^9.0.0 || ^10.0.0`): `eslint-plugin-react` blocks it, see above. `eslint-plugin-react-hooks ^7.1.1` already accepts ESLint 10, so the react plugin is the sole holdout. Re-verify at generation.
 - `typescript-eslint ^8.0.0`: unified package for flat config — replaces the old separate `@typescript-eslint/eslint-plugin` + `@typescript-eslint/parser`. TypeScript peer dep: `>=4.8.4 <6.1.0`.
-- `better-sqlite3`: native module — recompiled for Electron via `electron-builder install-app-deps` chained after `ensure-electron.cjs` in `postinstall` (see the dedicated section). To include in the last batch instructions if SQLite is selected. Versioned migrations: see `@rules/db.md`.
+- `better-sqlite3`: native module - recompiled for Electron via `electron-builder install-app-deps` chained after `ensure-electron.cjs` in `postinstall` (see the dedicated section). To include in the install instructions if SQLite is selected. Versioned migrations: see `@rules/db.md`.
 - **Salesforce CLI (if Phase 1 = Yes)** — add to `dependencies`: `cross-spawn ^7.0.6`; to `devDependencies`: `@types/cross-spawn ^6.0.6`. `electron-vite` bundles `cross-spawn` into the main bundle automatically; `esModuleInterop` is already on. No other runtime dependency (no `jsforce`/`@salesforce/core` — the `sf` CLI covers the v1 use cases). Detail: `@rules/sf-cli.md`.
 - **Tests (if enabled in Phase 1)** — add to `devDependencies`: `vitest ^4.1.0`, `@testing-library/react ^16.3.0`, `@testing-library/jest-dom`, `jsdom ^29.0.0`, plus the `"test": "vitest run"` script. Detail: `@rules/tests.md`.
 - **`electron-log ^5.4.0`**: mandatory in every project (file logging) — see `@rules/logging.md`.
@@ -314,7 +314,7 @@ main().catch((err) => {
 - Dotted-notation keys per entity: `record.saved`, `nav.settings`.
 - Language loaded at startup from preferences (via IPC), FR by default.
 - Language change: hot via `i18n.changeLanguage()` (no restart — advantage vs QTranslator), persisted in preferences.
-- Zero visible hardcoded string in views, controllers, or models. If i18n not enabled: centralized FR strings in `src/renderer/src/i18n/fr.json` anyway (future toggle at zero cost) — exception: a "Small" project where a `LABELS` object in `shared/config.ts` is enough.
+- Zero visible hardcoded string in views, controllers, or models. If i18n not enabled: centralized FR strings in `src/renderer/src/i18n/fr.json` anyway (future toggle at zero cost) - exception: a `LABELS` object in `shared/config.ts` when the solution design (`docs/specs/05-solution-design.md` § 1, app conventions) records that choice for an app with few visible strings.
 
 ## Logging
 
@@ -343,7 +343,7 @@ nsis:
   allowToChangeInstallationDirectory: true
 ```
 
-Command: `npm run dist`. **Opt-in in Phase 1** — if packaging = `Yes`, the last batch delivers the commented `electron-builder.yml` + `dist` instructions (also available later on explicit request).
+Command: `npm run dist`. **Opt-in in Phase 1** - if packaging = `Yes`, plan task T1 delivers the commented `electron-builder.yml` and the README carries the `dist` instructions (also available later on explicit request).
 
 ### Application icon
 
@@ -375,7 +375,7 @@ The main process loads the built `splash.html` (`out/renderer/splash.html`). Spl
 
 ## `.gitignore`
 
-Delivered at the project root in the last batch (`@rules/mvc.md` batch table · `/electron-p5-development`). Single source of truth for what stays out of the repo. Comments in English (the authoring language). Socle common to every stack + the Electron build additions on top:
+Delivered at the project root by plan task T1 (`@rules/plan.md` § 5). Single source of truth for what stays out of the repo. Comments in English (the authoring language). Socle common to every stack + the Electron build additions on top:
 
 ```gitignore
 # --- Dependencies & build --------------------------------------------------

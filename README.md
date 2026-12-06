@@ -13,12 +13,12 @@ Unified edition: the full generation pipeline **plus** post-delivery maintenance
 A structured prompt system that generates complete, production-ready Electron/React desktop applications through a 5-phase cycle, then maintains them:
 
 1. **Scoping** - 8 questions (objective, DB, prefs, i18n, tests, icon, packaging, Salesforce CLI opt-in) + color palette (named or custom; accent + optional overrides, neutrals and semantics derived, WCAG AA check)
-2. **Featuring** - structured feature sheet, explicit out-of-scope, locked sizing
+2. **Featuring** - structured feature sheet, explicit out-of-scope
 3. **Surfaces** - topbar tabs, drawer/modal, toast position (6 positions), splash screen
-4. **Architect** - full file tree, IPC channel table, tokens→CSS table - locked before any code is written
-5. **Development** - auto-chained batch delivery, seed script if a DB is used
+4. **Architect** - full file tree, IPC channel table, tokens→CSS table, solution design (app-wide + one entry per feature) - locked before any code is written - then the creation plan, validated
+5. **Development** - the plan executed task by task, to the letter, by the `electron-executor` agent (Sonnet), seed script if a DB is used
 
-Each phase writes a spec in the user's language to `docs/specs/` (`01-scoping` … `04-architect`); the contract is the source of truth.
+Each phase writes a spec in the user's language to `docs/specs/` (`01-scoping` … `05-solution-design`); the contract and the solution design are the source of truth. Every plan (creation and maintenance) lives in `docs/plans/` as `NNN-<type>-<slug>.md` (`.claude/rules/plan.md`).
 
 **Maintenance commands**: `/electron-add-feature` (add a feature, contract-compliant — explicit contract-diff validation before writing), `/electron-trace-feature` (trace behavior), `/electron-fix-issue` (root-cause debugging with a decision tree), `/electron-refactor-code` (validated, behavior-preserving), `/electron-migrate-design` (convert a v1.x app to design system v2.1), `/electron-release` (cut a SemVer release from the accumulated changelog), `/electron-run-tests` (executable verification). Plus `/electron-load-project` and `/electron-generate-readme` to load/document existing apps.
 
@@ -80,10 +80,10 @@ Then in Claude Code:
 | ----------------------- | -------------------------------------------------- |
 | `/electron-app`         | Start menu (4 entry points incl. maintenance)      |
 | `/electron-p1-scoping`       | Scoping - 8 questions + color palette              |
-| `/electron-p2-featuring`       | Featuring - requirements sheet + locked sizing     |
+| `/electron-p2-featuring`       | Featuring - requirements sheet                     |
 | `/electron-p3-surfaces`        | Surfaces - layout proposal + customization        |
-| `/electron-p4-architect`       | Architect - locked architecture contract (IPC)     |
-| `/electron-p5-development` | Auto-chained batch delivery                        |
+| `/electron-p4-architect`       | Architect - locked contract + solution design, plan |
+| `/electron-p5-development` | Plan execution (executor agent) + delivery         |
 | `/electron-add-feature`            | Add a feature to a shipped project (contract diff first) |
 | `/electron-trace-feature`              | Trace a feature across the MVC/IPC layers          |
 | `/electron-fix-issue`                  | Fix a bug - decision tree, root cause              |
@@ -108,9 +108,10 @@ my-app/
 ├── electron-builder.yml · README.md
 ├── CLAUDE.md                      # Project identity (origin, business context, deviations)
 ├── .claude/settings.json          # Guardrails + verification hook (self-enforced app)
-├── docs/specs/                    # Generation specs (user's language): 01-scoping … 04-architect
+├── docs/specs/                    # Generation specs (user's language): 01-scoping … 05-solution-design
+├── docs/plans/                    # Creation and maintenance plans: NNN-<type>-<slug>.md
 ├── docs/release/CHANGELOG.md      # SemVer changelog (Keep a Changelog)
-├── docs/sessions/SESSION_<App>_S0.md  # Delivery baseline session (auto, end of Phase 5)
+├── docs/sessions/SESSION_<App>_S0.md  # Phase 5 session (auto: living during Phase 5, frozen at delivery)
 ├── resources/                     # .ico icon, packaging assets
 ├── scripts/ensure-electron.cjs    # Electron binary reliability (postinstall)
 └── src/

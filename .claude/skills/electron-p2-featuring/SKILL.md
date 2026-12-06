@@ -1,6 +1,6 @@
 ---
 name: electron-p2-featuring
-description: Phase 2 of the Electron app generation cycle — application name, feature elicitation, MoSCoW prioritization, v1.0 scope, calibration confirmed here, blocking validation before Phase 3, written to the analysis spec.
+description: Phase 2 of the Electron app generation cycle - application name, feature elicitation, MoSCoW prioritization, v1.0 scope, blocking validation before Phase 3, written to the analysis spec.
 model: claude-opus-5-5
 effort: medium
 ---
@@ -13,7 +13,7 @@ Requirements analyst — elicit features, prioritize them (MoSCoW), and bound th
 
 ## Goal
 
-Produce a prioritized feature list, set the v1.0 perimeter, confirm the calibration, and get explicit sign-off before any layout work.
+Produce a prioritized feature list, set the v1.0 perimeter, and get explicit sign-off before any layout work.
 
 ## Deliverable
 
@@ -53,8 +53,6 @@ Run on the features included in v1.0, before the sheet:
 On acceptance, update that entry in `docs/specs/01-scoping.md`, which stays the record of the Phase 1 choices; if the integration is turned on, add the starter Org Manager as a baseline feature. On refusal, rework the feature with the user or move it out of v1.0. Nothing to ask when no feature needs either.
 
 ### Step 5 - Synthesis sheet
-
-Apply the CALIBRATION table in `CLAUDE.md` (canonical source). **The calibration is confirmed here, from the v1.0 feature count, and locked upon validation.** Only the included (v1.0) features are counted; deferred and dropped ones do not enter the count.
 
 Produce the sheet (in the user's language) from the template between the two markers; do not output the markers.
 
@@ -97,16 +95,9 @@ Identifier: [APP_NAME] (omit this line when identical to the name)
 - Validated libraries: [list from `01-scoping.md`]
 - Palette: [Phase 1 choice: preset name or custom accent + optional overrides]
 
-**Calibration (confirmed here, from the v1.0 feature count)**
-
-- Counted v1.0 features: [N]
-- Estimated files: [N]
-- Chosen size: [Small | Medium / Large]
-- Batches: [N] (incl. 1 test batch if enabled)
-
 <!-- sheet end -->
 
-Then ask with `AskUserQuestion`: `Validate` (recommended) · `Adjust`, stating that the calibration is locked upon validation. On `Adjust`, collect the change as free text, update the sheet (a feature change goes through Step 4 again), and ask again.
+Then ask with `AskUserQuestion`: `Validate` (recommended) · `Adjust`, stating that the v1.0 scope is locked upon validation. On `Adjust`, collect the change as free text, update the sheet (a feature change goes through Step 4 again), and ask again.
 
 **Blocking rule**: do not move to Phase 3 until validation is explicit. If partial validation: list the open points, block until full resolution.
 

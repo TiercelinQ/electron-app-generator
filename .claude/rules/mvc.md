@@ -54,7 +54,7 @@ my-app/
 ├── electron.vite.config.ts
 ├── tsconfig.json · tsconfig.node.json · tsconfig.web.json
 ├── eslint.config.mjs · .prettierrc
-├── .gitignore                      # repo hygiene (delivered last batch) — @rules/config.md
+├── .gitignore                      # repo hygiene (plan task T1) - @rules/config.md
 ├── electron-builder.yml            # if packaging (Phase 1) — @rules/config.md
 ├── README.md
 ├── docs/
@@ -106,37 +106,13 @@ my-app/
 
 `utils/helpers.ts`: pure functions only (date/number formatting, validation). Forbidden: business logic, data access, Electron/React imports.
 
-## Batch delivery
+## Main entry init order
 
-**Small project (3 batches):**
+`src/main/index.ts` follows this strict order: `setupLogging()` (first, `@rules/logging.md`) → global `process.on("uncaughtException")` handler → `app.whenReady()` → `runMigrations()` (if DB, before any window) → frameless splash window shown (if splash enabled) → main `BrowserWindow` created with `show: false`, `center: true` (centered on the primary display at launch; a saved position from the persisted-position preference, when enabled, takes precedence over centering) and locked `webPreferences` → `registerAllControllers()` → renderer loaded → on `ready-to-show`: dismiss the splash after `SPLASH_MIN_DURATION_MS`, then `mainWindow.show()`. See `@rules/splash.md` and `@rules/security.md`.
 
-| Batch | Content                                                                                            |
-| ----- | -------------------------------------------------------------------------------------------------- |
-| 1     | `src/shared/` + `src/main/models/`                                                                 |
-| 2     | `src/main/controllers/` + `src/preload/` + `src/renderer/src/views/` + `hooks/`                    |
-| 3     | `src/main/index.ts` + `src/main/logger.ts` + renderer entries + `utils/` + `styles/` + `i18n/` + `scripts/` + root configs (incl. `.gitignore`) + `package.json` + README + instructions |
+## Delivery order
 
-**Medium / Large project (4 batches):**
-
-| Batch | Content                                                                                            |
-| ----- | -------------------------------------------------------------------------------------------------- |
-| 1     | `src/shared/` + `src/main/models/`                                                                 |
-| 2     | `src/renderer/src/views/` + `hooks/`                                                               |
-| 3     | `src/main/controllers/` + `src/preload/`                                                           |
-| 4     | `src/main/index.ts` + `src/main/logger.ts` + renderer entries + `utils/` + `styles/` + `i18n/` + `scripts/` + root configs (incl. `.gitignore`) + `package.json` + README + instructions |
-
-> **Salesforce CLI integration (if Phase 1 = Yes)** — no dedicated batch. `sf-cli.ts` (runner + helpers) ships in **Batch 1** with the other models; `org.controller.ts` and the preload methods ship with the controllers/preload batch; `OrgView.tsx` ships with the views batch. The `sf:org:*` channels go in `src/shared/ipc-channels.ts` (Batch 1). It counts toward the size (`## CALIBRATION` in `CLAUDE.md`). See `@rules/sf-cli.md`.
-
-> **Splash screen (if Phase 3 = Yes)** — no dedicated batch. `SPLASH_MIN_DURATION_MS` ships in `src/shared/config.ts` (**Batch 1**); the splash assets (`splash.html`, `styles/splash.css`, `splash.ts`) and the second `rollupOptions.input` entry ship with the styles/entry batch (last non-test batch, alongside `src/main/index.ts` which orchestrates the splash). It counts toward the size. See `@rules/splash.md`.
-
-### Tests batch (only if Phase 1 tests = Yes)
-Add a final dedicated batch — `test/` (mirroring `src/`) + `vitest.config.ts` + dev dependencies (`vitest`, `@testing-library/react`, `@testing-library/jest-dom`, `jsdom`) + the `"test"` script. → Small 4 batches / Medium-Large 5 batches. Patterns and coverage: `@rules/tests.md`.
-
-### Delivery format
-- Announcement: `Batch N/[total] — [content]`
-- Files written directly to disk, complete and self-contained blocks.
-- Automatic chaining between batches without confirmation.
-- Last batch: install instructions (`npm install`, `npm run dev`, `npm run typecheck`, `npm run build`, `npm run dist`) + `electron-builder install-app-deps` note if better-sqlite3 + `README.md` at the root.
+Phase 5 delivers the tree above through the creation plan, not by layer: T1 foundations, T2 application core, one task per option (Salesforce CLI, splash screen), then one task per feature end to end (model, controller + channels + preload + `WindowApi`, view + hook + styles, tests). Order, work-order anatomy and the place of each conditional file: `@rules/plan.md` § 5. Files are written directly to disk, complete and self-contained; tasks chain without confirmation.
 
 ## Anti-patterns — what NOT to do (MVC / IPC)
 
@@ -176,4 +152,4 @@ Total deletion across all files: code, imports, IPC channels (declaration + hand
 
 ## Integrity verification
 
-Detailed in `@rules/verification.md`. Key points: MVC responsibilities respected (zero business logic in view/controller, zero UI in model); unidirectional imports (`renderer → preload → controllers → models`, `shared/` importable by all); IPC channels consistent end-to-end (`ipc-channels.ts` ↔ handlers ↔ preload ↔ renderer calls) and `WindowApi` aligned; architectural contract (`docs/specs/04-architect.md`) respected. Run silently every batch; cross-file checks on the last batch.
+Detailed in `@rules/verification.md`. Key points: MVC responsibilities respected (zero business logic in view/controller, zero UI in model); unidirectional imports (`renderer → preload → controllers → models`, `shared/` importable by all); IPC channels consistent end-to-end (`ipc-channels.ts` ↔ handlers ↔ preload ↔ renderer calls) and `WindowApi` aligned; architectural contract (`docs/specs/04-architect.md`) respected. Run silently after every sub-task; cross-file checks at the end of the plan.
