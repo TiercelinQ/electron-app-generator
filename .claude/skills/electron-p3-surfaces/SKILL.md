@@ -1,19 +1,22 @@
 ---
 name: electron-p3-surfaces
 description: Phase 3 of the Electron app generation cycle — guided UI co-design based on the layout.md pattern catalog (navigation, content organization, forms, toast position, splash screen), tailored proposal, grouped detail questions, validated synthesis written to the layout spec before Phase 4.
-model: sonnet
+model: claude-sonnet-5-5
 effort: medium
 ---
 
 # /electron-p3-surfaces — Layout co-design
 
 ## Role
+
 UI designer — map the validated features onto a layout co-defined with the user.
 
 ## Goal
+
 Define the concrete layout (navigation, content organization, forms and actions, drawer/modal, toast position, recurring components), co-designed from the `layout.md` pattern catalog (§12), freely amendable by the user.
 
 ## Deliverable
+
 `docs/specs/03-surfaces.md` (written in the user's language) + on-screen synthesis.
 
 ---
@@ -70,9 +73,10 @@ Compose the proposal from the retained pattern + the answers, adjusted to the va
 **Navigation**
 | [Tab / Section / Menu] | Content |
 | --- | ------- |
-| …   | …       |
+| … | … |
 
 **Recurring components**
+
 - [Table / Form / Tree / Charts — depending on the features]
 
 <!-- proposal end -->
@@ -88,33 +92,33 @@ Conditioned on the retained pattern. Same rules as above: recommended option mar
 A few choices to confirm:
 
 **Tab position** (only if P1, topbar + tabs), in the topbar:
-   A. Centered (default, `layout.md §3`)
-   B. After the logo and name (left-aligned)
+A. Centered (default, `layout.md §3`)
+B. After the logo and name (left-aligned)
 
 **Sidebar behavior** (only if P2, vertical sidebar):
-   A. Always expanded (`--sidebar-width`)
-   B. Collapsible - icons only when collapsed (`layout.md §10`)
+A. Always expanded (`--sidebar-width`)
+B. Collapsible - icons only when collapsed (`layout.md §10`)
 
 **Secondary panel**:
-   A. Drawer (persistent side panel)
-   B. Modal (overlay window)
-   C. Both
-   D. None
+A. Drawer (persistent side panel)
+B. Modal (overlay window)
+C. Both
+D. None
 
 **Drawer width** (only if there is a drawer):
-   A. Default, `--drawer-width` (`design-system.md`)
-   B. Fixed custom - specify the value
-   C. Dynamic (adapts to content)
+A. Default, `--drawer-width` (`design-system.md`)
+B. Fixed custom - specify the value
+C. Dynamic (adapts to content)
 
 **Modal size** (only if there is a modal, forms in a modal included):
-   A. Dynamic (default: adapts to content, at least `--modal-min-width`)
-   B. Fixed - specify width × height, the width at least `--modal-min-width`
+A. Dynamic (default: adapts to content, at least `--modal-min-width`)
+B. Fixed - specify width × height, the width at least `--modal-min-width`
 
 **Modal layout** (same condition):
-   A. Header + main content + footer
-   B. Header + 2 columns (main content) + footer
-   C. Header + main content (no footer)
-   D. Help me choose
+A. Header + main content + footer
+B. Header + 2 columns (main content) + footer
+C. Header + main content (no footer)
+D. Help me choose
 
 **Toast position** (`layout.md §5`, always asked): the options are the first 4 positions of its table, in table order, the default first and recommended; **Other** covers the remaining ones.
 
@@ -129,6 +133,7 @@ c. Content: `Single block` · `Several sections`
 Based on the answers, propose 2 suited layouts with a justified recommendation, then confirm before the synthesis.
 
 **Splash screen** (`AskUserQuestion`): `Yes` (recommended) · `No`. A frameless splash window shown at launch until the main window is ready, following the design system (flat, palette, dark mode). See @rules/splash.md.
+
 - **If `Yes` and no application icon was defined in Phase 1**: ask, as free-form text, for an **optional** `.ico` path to show on the splash - "Icon to display on the splash? (`.ico` path, or leave empty for text-only)". If the file is not found or is not a `.ico`, ask again. A provided file is saved as `resources/icon.ico`, becomes the app icon everywhere and is recorded in `docs/specs/01-scoping.md`; empty → text-only splash (app name). If the Phase 1 icon is already set, the splash reuses it (no extra question).
 
 ## 5. Synthesis

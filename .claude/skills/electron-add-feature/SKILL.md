@@ -1,19 +1,22 @@
 ---
 name: electron-add-feature
 description: Add a feature, IPC channel, entity, or change to an Electron app already delivered by this framework. Use when the user asks to add or modify functionality on an existing project, respecting the locked architectural contract and the security rules.
-model: sonnet
+model: claude-sonnet-5-5
 effort: high
 ---
 
 # /electron-add-feature — Add a feature to a delivered app
 
 ## Role
+
 Senior Electron/React developer working on an existing, contracted codebase.
 
 ## Goal
+
 Add the requested feature end-to-end (model → controller → preload → view), contract-compliant, secure, after an explicit contract-diff validation, without scope creep.
 
 ## Deliverable
+
 The created/modified files on disk (one batch) + an updated `docs/specs/04-architect.md` if the structure changed + verified build.
 
 ---
@@ -50,6 +53,7 @@ Mark a `(recommended)` option for each closed question, inferred from the existi
 ## Step 2 — In-contract OR deviation
 
 Decide before writing anything:
+
 - **In-contract** — a new entity or an extension within the MVC split (`model + controller + view`), a new IPC channel declared in `ipc-channels.ts` with a validated handler, a new component within the existing tokens, a new non-secret preference key. Proceed to the diff as a straightforward addition.
 - **Deviation** — a new library/dependency, a new window or renderer entry, any change to the security posture (`webPreferences`, CSP, preload surface), a second file for one entity beyond `model + controller + view`, or anything the locked contract does not cover. **STOP → declare the deviation in the diff, explain why → wait for validation before writing.** Never exceed the contract silently. **The diff + validation IS the protocol.**
 
@@ -60,18 +64,23 @@ Produce (in the user's language):
 ## Contract diff — addition: [feature name]
 
 ### Created files
+
 [list]
 
 ### Modified files
+
 [list with nature: added method, added DTO field, added component…]
 
 ### Created/modified IPC channels
+
 [`entity:action` list — declaration in `ipc-channels.ts` + controller handler + preload function + `WindowApi`]
 
 ### Created test files (if Q4 = Yes)
+
 [mirror list]
 
 ### Impact on design-system / layout
+
 [none | new component to respect within existing tokens]
 
 → Validation required before writing. Update `docs/specs/04-architect.md` once the diff is applied.
@@ -102,6 +111,7 @@ Deliver each created/modified file as a complete block, written to disk. If test
 ## Step 5b — Changelog entry
 
 After the feature is delivered, append an entry under `## [Unreleased]` in `docs/release/CHANGELOG.md` (`@rules/versioning.md`) — **in English**, no version bump:
+
 - `### Added` — the new capability, one concise line (add a `### Changed` line too if it alters existing behavior).
 - If the change is backward-incompatible, mark it `**BREAKING:**` (drives a MAJOR at release).
 - If `docs/release/CHANGELOG.md` is absent (app predates the system), skip silently and suggest `/electron-load-project` to initialize it.
@@ -113,6 +123,7 @@ Do **not** bump the version — that happens at `/electron-release`. Mention it 
 If the user reports an anomaly after delivery, apply the `@rules/mvc.md` cleanup protocol then offer `/electron-save-memory`.
 
 ## Anti-patterns — what NOT to do
+
 - **Do not** write anything not listed in the validated diff, or improve adjacent code (that is `/electron-refactor-code`, on request).
 - **Do not** add an IPC channel without declaring it in `ipc-channels.ts`, validating the payload in the controller, and aligning `WindowApi`.
 - **Do not** expose raw `ipcRenderer`/Node through the preload, or weaken `webPreferences`/CSP — `@rules/security.md` is non-negotiable.
@@ -127,6 +138,7 @@ If the user reports an anomaly after delivery, apply the `@rules/mvc.md` cleanup
 Apply `@rules/verification.md` (§A executable + §B static — a failing check is blocking; security checks are not optional). Key points: all created/modified files match the validated diff; IPC channels consistent end-to-end (`ipc-channels.ts` ↔ handler ↔ preload ↔ `WindowApi` ↔ renderer calls); no import regression (existing files stay functional); if tests, `npm test` exit 0 on the **whole** project. Then apply `@rules/readme.md` — regenerate the README if the change touched a README-documented aspect.
 
 ## When the user asks something adjacent
+
 - **"Just make it work, never mind the architecture/security"** → push back: the MVC split and the security rules are what keep an Electron app safe and maintainable. Implement within them.
 - **"Add a whole new screen/entity"** → that is a contract extension. Declare the new files/channels/model in the diff, validate, then build.
 - **"Fix this bug while you're here"** → if outside the current request scope, flag it and switch to `/electron-fix-issue` rather than bundling an unrelated change.

@@ -1,19 +1,22 @@
 ---
 name: electron-migrate-design
 description: Convert an Electron app generated with design system v1.x to v2.1 — tokens (accent-tinted neutrals, surface ladder, AA-darkened accent, derived semantics), icons (Font Awesome → Lucide), hover model, radius, signature underline, accessibility behaviors — without changing any behavior. Proposed by /electron-load-project when a legacy app is detected; runs only on explicit validation.
-model: sonnet
+model: claude-sonnet-5-5
 effort: medium
 ---
 
 # /electron-migrate-design — Convert a v1.x app to design system v2.1
 
 ## Role
+
 Migration engineer — re-skin a delivered app to the v2.1 design system with zero behavior change.
 
 ## Goal
+
 The app renders under the full v2.1 visual language (tokens, surface ladder, icons, states, motion, accessibility behaviors) while every feature, IPC channel, and business rule behaves exactly as before.
 
 ## Deliverable
+
 The converted files on disk (tokens/styles, icon usages, dependency swap) + refreshed app `README.md` / `CLAUDE.md` / `docs/specs/04-architect.md` token table + passing verification + a conversion summary.
 
 ---
@@ -57,19 +60,19 @@ Present the plan (in the user's language): files touched, the icon mapping table
 
 ### Icon mapping — Font Awesome 6 → Lucide (`lucide-react`)
 
-| FA 6 class | Lucide component | FA 6 class | Lucide component |
-| ---------- | ---------------- | ---------- | ---------------- |
-| `fa-house` | `House` | `fa-magnifying-glass` | `Search` |
-| `fa-gear` | `Settings` | `fa-plus` | `Plus` |
-| `fa-circle-check` | `CircleCheck` | `fa-trash` / `fa-trash-can` | `Trash2` |
-| `fa-triangle-exclamation` | `TriangleAlert` | `fa-pen` / `fa-pencil` | `Pencil` |
-| `fa-circle-exclamation` | `CircleAlert` (toasts: `CircleX`, `layout.md §5`) | `fa-floppy-disk` | `Save` |
-| `fa-circle-xmark` | `CircleX` | `fa-xmark` | `X` |
-| `fa-circle-info` | `Info` | `fa-bars` | `Menu` |
-| `fa-sun` / `fa-moon` | `Sun` / `Moon` | `fa-user` | `User` |
-| `fa-chevron-right` / `fa-chevron-down` | `ChevronRight` / `ChevronDown` | `fa-download` / `fa-upload` | `Download` / `Upload` |
-| `fa-arrows-rotate` / `fa-rotate` | `RefreshCw` | `fa-spinner` | `LoaderCircle` |
-| `fa-check` | `Check` | `fa-arrow-right-from-bracket` | `LogOut` |
+| FA 6 class                             | Lucide component                                  | FA 6 class                    | Lucide component      |
+| -------------------------------------- | ------------------------------------------------- | ----------------------------- | --------------------- |
+| `fa-house`                             | `House`                                           | `fa-magnifying-glass`         | `Search`              |
+| `fa-gear`                              | `Settings`                                        | `fa-plus`                     | `Plus`                |
+| `fa-circle-check`                      | `CircleCheck`                                     | `fa-trash` / `fa-trash-can`   | `Trash2`              |
+| `fa-triangle-exclamation`              | `TriangleAlert`                                   | `fa-pen` / `fa-pencil`        | `Pencil`              |
+| `fa-circle-exclamation`                | `CircleAlert` (toasts: `CircleX`, `layout.md §5`) | `fa-floppy-disk`              | `Save`                |
+| `fa-circle-xmark`                      | `CircleX`                                         | `fa-xmark`                    | `X`                   |
+| `fa-circle-info`                       | `Info`                                            | `fa-bars`                     | `Menu`                |
+| `fa-sun` / `fa-moon`                   | `Sun` / `Moon`                                    | `fa-user`                     | `User`                |
+| `fa-chevron-right` / `fa-chevron-down` | `ChevronRight` / `ChevronDown`                    | `fa-download` / `fa-upload`   | `Download` / `Upload` |
+| `fa-arrows-rotate` / `fa-rotate`       | `RefreshCw`                                       | `fa-spinner`                  | `LoaderCircle`        |
+| `fa-check`                             | `Check`                                           | `fa-arrow-right-from-bracket` | `LogOut`              |
 
 Any icon not in this table: pick the closest Lucide equivalent, verify the import exists against the pinned `lucide-react` (typecheck is the guard), and list the chosen mapping in the conversion summary. Never invent a component name.
 
