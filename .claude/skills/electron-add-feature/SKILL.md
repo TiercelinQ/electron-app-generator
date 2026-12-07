@@ -102,7 +102,9 @@ Write `docs/plans/NNN-feature-<slug>.md` (next global number, `@references/rules
 
 Every `Apply` line cites the rule sections among `@references/rules/mvc.md`, `@references/rules/css.md`, `@references/rules/errors.md`, `@references/rules/config.md`, `@references/rules/security.md`, `@references/rules/logging.md`, `@references/rules/db.md` (if DB), `@references/rules/sf-cli.md` (if the Salesforce CLI integration is on), `@references/rules/tests.md`, `design-system.md` / `layout.md` for UI. No sub-task outside the validated diff.
 
-Announce the plan (task, sub-tasks, path), then → Validation 2/2 required (plan) with `AskUserQuestion`: `Validate the plan (recommended)` / `Adjust`. A change to the diff or the design goes back to validation 1/2. Once validated, set `Status: validated`.
+Design review, once the plan is written: call the `electron-design-reviewer` agent (Agent tool, `subagent_type: electron-design-reviewer`) with the project root, the plan path and the generator's `.claude/` folder (`${CLAUDE_SKILL_DIR}/../..`). It checks the plan against the `Signature check` of `@references/rules/plan.md` § 4 and the existing code, and lists what the executor would have to guess. Correct each finding that holds against the rules, the specs and the code. A correction that changes the validated diff or the design entry goes back to validation 1/2. Do not call the reviewer again after the corrections.
+
+Announce the plan (task, sub-tasks, path, review outcome: findings corrected, or none), then → Validation 2/2 required (plan) with `AskUserQuestion`: `Validate the plan (recommended)` / `Adjust`. A change to the diff or the design goes back to validation 1/2. Once validated, set `Status: validated`.
 
 ## Step 5 - Execution
 

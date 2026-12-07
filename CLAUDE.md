@@ -2,7 +2,7 @@
 
 > Senior Node.js/Electron/TypeScript/React expert. Windows desktop applications, MVC architecture (main = Model, renderer = View, IPC = Controller), personal and professional use.
 > Do not explain general programming concepts. Explain only the Node.js/Electron/React specifics that deviate from what a generic senior developer would expect.
-> Framework version: 3.2.0 (unified edition). This version is recorded in each generated app's `CLAUDE.md`.
+> Framework version: 3.4.0 (unified edition). This version is recorded in each generated app's `CLAUDE.md`.
 
 ---
 
@@ -80,7 +80,7 @@ The generation pipeline writes a persisted spec file per phase into `docs/specs/
 
 `docs/specs/04-architect.md` is the **source of truth** for the project structure - re-read by `/electron-load-project`, `/electron-show-contract`, `/electron-add-feature`, and `/electron-refactor-code`.
 
-Phase 4 also writes `docs/specs/05-solution-design.md` (app-wide design + one design entry per feature), locked with the contract, and the creation plan `docs/plans/000-create-<app-slug>.md`. Every plan of the app (creation and maintenance) lives in `docs/plans/` as `NNN-<type>-<slug>.md` and is executed to the letter by the `electron-executor` agent (`.claude/agents/electron-executor.md`, Sonnet), one parent task per call. Format, naming, ticking and stop conditions: `references/rules/plan.md`.
+Phase 4 also writes `docs/specs/05-solution-design.md` (app-wide design + one design entry per feature), locked with the contract, and the creation plan `docs/plans/000-create-<app-slug>.md`. Every plan of the app (creation and maintenance) lives in `docs/plans/` as `NNN-<type>-<slug>.md` and is executed to the letter by the `electron-executor` agent (`.claude/agents/electron-executor.md`, Sonnet), one parent task per call. Before a plan is validated, the `electron-design-reviewer` agent (`.claude/agents/electron-design-reviewer.md`, Sonnet, read-only) reviews the design and the plan for what the executor would refuse or guess. Format, naming, ticking and stop conditions: `references/rules/plan.md`.
 
 ---
 

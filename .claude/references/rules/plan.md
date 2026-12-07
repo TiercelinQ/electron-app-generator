@@ -55,9 +55,14 @@ Each sub-task is a self-sufficient work order. The executor reads it, the design
 
 - **Files**: exact paths, each present in the contract tree (`04-architect.md` § 1). A file absent from the contract is a contract deviation, decided by the architect before the plan is validated, never by the executor.
 - **Implement**: what to write, precise enough to leave no choice: public signatures, IPC channel names, payload shapes and their validation, error cases and the toast each one raises, copied or referenced from `05-solution-design.md` (§ 1 for app-wide design, § 2 `F<n>` for a feature). Forbidden wording: "as needed", "etc.", "handle errors" without naming them, "choose a suitable...".
-- **Apply**: the rule sections that govern this change, cited by file and heading (e.g. `@references/rules/errors.md` § IPC result contract, `@references/rules/security.md` § 3. IPC input validation). When an official standard governs the change, `Apply` also cites its entry, `standards/<file>.md` § `<ID>` (catalog: `standards/INDEX.md`); the rule wins over the entry. A UI change also cites the `design-system.md` and `layout.md` sections it follows (e.g. `layout.md` § 8 Data table for a view with a data table). The executor loads only these sections and entries, plus the always-on reminders of section 5.
+- **Apply**: the rule sections that govern this change, cited by file and heading (e.g. `@references/rules/errors.md` § IPC result contract, `@references/rules/security.md` § 3. IPC input validation). When an official standard governs the change, `Apply` also cites its entry, `standards/<file>.md` § `<ID>` (catalog: `standards/INDEX.md`); the rule wins over the entry. A UI change also cites the `design-system.md` and `layout.md` sections it follows (e.g. `layout.md` § 8 Data table for a view with a data table). The executor loads only these sections and entries, by heading with `scripts/read-section.mjs`, plus the always-on reminders of section 5.
 - **Done when**: the `verification.md` §B items to read through for this sub-task, plus any specific check (e.g. "channel declared in `ipc-channels.ts` and exposed in the preload").
 - Size: one coherent change, usually 1 to 3 files. A sub-task never spans two features.
+- **Signature check**: the executor may not change a signature, so one the tooling refuses stops the task. Before the plan is validated, every signature in `05-solution-design.md` and in the `Implement` lines passes these checks:
+  - no `any`, explicit or implied (TypeScript strict);
+  - no reserved word of strict mode as a name (`arguments`, `eval`, `implements`, `interface`, `let`, `package`, `private`, `protected`, `public`, `static`, `yield`);
+  - every class or component the plan creates has its constructor or its props typed, the application core of T2 included: the executor never defines one;
+  - every public signature typed (parameters and return).
 
 ## 5. Creation plan (`000-create-<app-slug>.md`)
 

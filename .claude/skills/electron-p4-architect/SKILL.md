@@ -98,7 +98,7 @@ Write `docs/specs/05-solution-design.md` (in the user's language) right after th
    - Source: the `02-featuring.md` feature and its MoSCoW priority.
    - Components end to end: model, controller, IPC channels, preload methods, `WindowApi` members, view, hook, CSS rules - each a path or name of the contract.
    - Data tables (only if a view of the feature shows one): each column with its sort type (`text`, `number`, `date`) and the value it sorts on, and the actions column named as not sortable (`layout.md` § 8, `hooks/useSortableTable.ts` of `@references/rules/mvc.md`). Add `hooks/useSortableTable.ts` to the contract tree for the first such feature.
-   - Public signatures: TypeScript signatures of the model methods, controller handlers and `window.api` members.
+   - Public signatures: TypeScript signatures of the model methods, controller handlers and `window.api` members, each passing the `Signature check` of `@references/rules/plan.md` § 4.
    - Payloads and validation: shape of each payload and the checks the controller applies (type, required fields, bounds, format).
    - Error cases: each case, the error class raised, the toast shown (type + message key).
    - Data flow: the numbered steps of the main scenario.
@@ -111,7 +111,9 @@ Like the contract, the solution design is **locked**: any later change follows t
 
 Once validation 1/2 is given, derive `docs/plans/000-create-<app-slug>.md` from the contract and the solution design, following `@references/rules/plan.md` (§ 5 creation plan, § 4 work-order anatomy). The plan adds no decision: every `Files`, `Implement` and `Apply` line traces to the contract, the design or a rule. In `Apply`, cite next to the rule sections the `standards/` entries that govern the sub-task (open only the entries the `INDEX.md` map points to), and `layout.md` § 8 Data table for the view sub-task of a feature with a data table. `Status: draft`.
 
-Announce it in the user's language: the list of parent tasks (`T<n> - <title>`, sub-task count), then the path of the plan file.
+Design review, once the plan is written: call the `electron-design-reviewer` agent (Agent tool, `subagent_type: electron-design-reviewer`) with the project root, the plan path and the generator's `.claude/` folder (`${CLAUDE_SKILL_DIR}/../..`). It checks the design and the plan against the `Signature check` of `@references/rules/plan.md` § 4 and lists what the executor would have to guess. Correct each finding that holds against the rules and the specs. A correction that changes `04-architect.md` or `05-solution-design.md` is a deviation: show only the changed parts and go back to validation 1/2. Do not call the reviewer again after the corrections.
+
+Announce it in the user's language: the list of parent tasks (`T<n> - <title>`, sub-task count), the review outcome (findings corrected, or none), then the path of the plan file.
 
 **→ Validation 2/2 required (plan).** Ask with `AskUserQuestion`: `Validate the plan (recommended)` / `Adjust`. On `Adjust`, apply the change and ask again; a change that alters the contract or the solution design goes back to validation 1/2. Once validated, set `Status: validated`.
 
