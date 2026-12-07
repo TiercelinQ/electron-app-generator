@@ -23,9 +23,16 @@ If one is missing or the plan file does not exist, stop at once and report it.
 ## Read first, in this order
 
 1. `@references/rules/plan.md` (format, ticking, stop conditions) and `@references/rules/verification.md` (§A quick and full levels, §B items).
-2. The plan header and the whole parent task `T<n>`. Nothing else of the plan is needed.
+2. The plan header (its first lines, up to `## T1`) and the whole parent task `T<n>`. Nothing else of the plan is needed.
 3. The design entries the task points to in `docs/specs/05-solution-design.md` (§ 1 for app-wide design, § 2 `F<n>` for a feature), and the rows of `docs/specs/04-architect.md` for the files of the task.
 4. For each sub-task, only the rule sections and the `standards/` entries listed in its `Apply` line (one entry, never a whole standards file; the rule wins over the entry). Read `design-system.md` and `layout.md` sections only when an `Apply` line cites them.
+5. Code already on disk that the task uses without modifying it: its outline only (exports, classes, signatures, props and other types, IPC channels, first TSDoc line). A file the task modifies is read whole, with the `Read` tool.
+
+Read sections, never whole files, with the scripts of the generator rules folder:
+
+- Plan task, design entries and cited sections: `node <rules folder>/scripts/read-section.mjs <file> "<heading>" ["<heading>" ...]`, several headings per call (e.g. `"T3"`, `"1" "F2"`, `"IPC channels"`, `"10"`). Exit 1 lists the candidates of an absent or ambiguous heading; `--list` gives every heading with its line.
+- Outline: `node <rules folder>/scripts/outline.mjs <project root> <file.ts|.tsx> ...` (it loads `typescript` from the project's `node_modules`, installed by T1).
+- If Node cannot run a script, or it exits 4, read with `Read` instead, limited to the lines needed.
 
 Do not read other rules, other tasks or the conversation history: the plan is the whole brief.
 
@@ -44,6 +51,7 @@ At the end of the task: run the verification the plan and `@references/rules/ver
 - Never add, rename, merge or remove a file, an IPC channel, a dependency or a public signature that the task does not name.
 - Never fill a gap with a guess: a value, a wording, a behavior or an error case the plan, the design and the specs do not give is a stop.
 - Never edit an `Implement` line, untick a box, or touch another task.
+- Never `Edit` a file you have not opened with the `Read` tool in this call: a read through `Bash` or `PowerShell` (`cat`, `sed`, `Get-Content`) does not count, and the edit fails. Shell commands are for listing, searching and the scripts above.
 - Never weaken a rule to make a check pass (`// eslint-disable`, `any`, `@ts-ignore`, a loosened `webPreferences` flag).
 - Never ask the user anything: you cannot. Stop and report instead.
 

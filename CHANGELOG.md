@@ -4,6 +4,24 @@ All notable changes to this generator are documented in this file.
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 (This is the changelog of the **generator** itself, distinct from the `docs/release/CHANGELOG.md` of each generated app.)
 
+## [3.4.0] - 2026-12-07
+### Added
+- `electron-add-feature`, `electron-fix-issue` and `electron-refactor-code` call the `electron-design-reviewer` agent once, after writing the plan and before its validation (the reduced skeleton of a small fix is not reviewed). A correction that changes the contract or the design goes back to the diff validation or the deviation protocol.
+- `README.md` and `GUIDE.md` list `.claude/agents/` (executor and reviewer) and every script of `.claude/scripts/`.
+
+### Changed
+- `electron-design-reviewer`: reviews creation and maintenance plans. For a maintenance plan it reads `04-architect.md` § 1, the § 1 and `F<n>` entry of `05-solution-design.md` cited by the plan, and the outline (`outline.mjs`) of the existing code the plan calls, to check that it exists with the expected signature.
+
+## [3.3.0] - 2026-12-07
+### Added
+- `.claude/agents/electron-design-reviewer.md`: read-only Sonnet agent that `electron-p4-architect` calls once, after writing the creation plan and before validation 2/2. It reviews `05-solution-design.md` and the plan for signatures the tooling would refuse and for anything the executor would have to guess; a correction that changes `04` or `05` goes back to validation 1/2.
+- `references/rules/plan.md` § 4: "Signature check" bullet (no `any`; no strict-mode reserved word as a name; every constructor or props type written out, application core of T2 included; every public signature typed). Cited by `electron-p4-architect` for the signatures of the solution design.
+- `.claude/scripts/read-section.mjs`: prints only the requested Markdown sections of a file (plan task, design entry, rule section, standards entry), several per call, and ignores `#` lines inside code blocks. Byte-identical to the python copy.
+- `.claude/scripts/outline.mjs`: prints the public outline of TypeScript modules (exports, classes, signatures, props and other types, IPC channels, first TSDoc line), without bodies. It loads `typescript` from the project's `node_modules` and exits 4 when it is absent.
+
+### Changed
+- `electron-executor`: reads the plan task, the design entries and the cited sections through `read-section.mjs`, and code it uses without modifying it through `outline.mjs`, instead of whole files (fallback: `Read` when a script cannot run). A file to modify is opened with the `Read` tool before any `Edit`. Carried over from measurements on a python app; not measured on an electron app.
+
 ## [3.2.0] - 2026-12-06
 ### Added
 - `hooks/useSortableTable.ts` in the contract tree of `references/rules/mvc.md`: the single sort implementation of every data table (`layout.md` §8). `electron-p4-architect` records the sort type of each column and cites `layout.md` §8 in `Apply`; `verification.md` §B.6 checks it.
