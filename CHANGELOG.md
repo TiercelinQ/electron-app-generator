@@ -4,6 +4,10 @@ All notable changes to this generator are documented in this file.
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 (This is the changelog of the **generator** itself, distinct from the `docs/release/CHANGELOG.md` of each generated app.)
 
+## [3.4.1] - 2026-12-08
+### Fixed
+- `README.md`: the "Documentation" section lists the `plan.md` rule (plans in `docs/plans/`), as the python README does.
+
 ## [3.4.0] - 2026-12-07
 ### Added
 - `electron-add-feature`, `electron-fix-issue` and `electron-refactor-code` call the `electron-design-reviewer` agent once, after writing the plan and before its validation (the reduced skeleton of a small fix is not reviewed). A correction that changes the contract or the design goes back to the diff validation or the deviation protocol.

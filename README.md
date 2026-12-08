@@ -158,6 +158,7 @@ All generated apps share the same visual system, defined in `.claude/design-syst
 - `.claude/layout.md` - layout companion (pattern catalog + proposed default composition + toast spec)
 - `.claude/references/rules/` - domain rules:
   - `mvc.md` · `css.md` · `errors.md` · `security.md` · `config.md` · `db.md` · `sf-cli.md` (opt-in) · `splash.md` (opt-in) · `tests.md` (opt-in) · `logging.md` · `readme.md` · `versioning.md`
+  - `plan.md` - plans in `docs/plans/`: naming, work-order format, ticking, stop conditions, resume
   - `verification.md` - single source of truth for executable + static checks
 - `.claude/agents/` - Sonnet sub-agents:
   - `electron-executor.md` - executes one plan task to the letter
