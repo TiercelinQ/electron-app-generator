@@ -1,7 +1,7 @@
 ---
 name: electron-p3-surfaces
 description: Phase 3 of the Electron app generation cycle — guided UI co-design based on the layout.md pattern catalog (navigation, content organization, forms, toast position, splash screen), tailored proposal, grouped detail questions, validated synthesis written to the layout spec before Phase 4.
-model: claude-sonnet-5-5
+model: claude-opus-5-5
 effort: high
 ---
 
