@@ -1,7 +1,7 @@
 ---
 name: electron-p1-scoping
 description: Phase 1 of the Electron app generation cycle - scoping in up to 8 questions (incl. application icon, packaging, and a conditional Salesforce CLI opt-in shown only when the objective mentions Salesforce), project folder creation, full color palette choice, and writing of the scoping spec.
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 effort: high
 ---
 
