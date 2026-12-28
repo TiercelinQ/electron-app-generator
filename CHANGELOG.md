@@ -4,6 +4,10 @@ All notable changes to this generator are documented in this file.
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 (This is the changelog of the **generator** itself, distinct from the `docs/release/CHANGELOG.md` of each generated app.)
 
+## [3.4.2] - 2026-12-28
+### Security
+- Delivered `.claude/settings.json` (`write-delivery-files.mjs`, `electron-p5-development`): `--sf` adds `Bash(sf * --help)` instead of `Bash(sf:*)`, the rule python ships since its 3.4.1. In a delivered app, reading the help of an `sf` command stays allowed and every other `sf` command run through the Bash tool now asks for confirmation.
+
 ## [3.4.1] - 2026-12-08
 ### Fixed
 - `README.md`: the "Documentation" section lists the `plan.md` rule (plans in `docs/plans/`), as the python README does.

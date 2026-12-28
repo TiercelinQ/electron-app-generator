@@ -1,7 +1,7 @@
 // Role: write the Phase 5 delivery settings into a generated Electron app, from the templates of
 //   .claude/templates/delivery/: <root>/.claude/settings.json, plus <root>/scripts/stop-lint.cjs with --stop-guard.
 // Inputs: <root> [--sf] [--stop-guard]
-//   --sf          adds "Bash(sf:*)" to the allow list (Salesforce CLI integration on).
+//   --sf          adds "Bash(sf * --help)" to the allow list (Salesforce CLI integration on).
 //   --stop-guard  copies stop-lint.cjs and points the Stop hook at it (lint only when a .ts/.tsx file changed).
 // Outputs: stdout = one "written <path>" line per file. Existing files are overwritten (Phase 5 replayed).
 // Exit codes: 0 files written, 4 invalid argument, missing root or missing template.
@@ -38,7 +38,7 @@ if (flags.includes("--sf")) {
   // Insert after the last Bash(...) entry so the stack tools stay grouped.
   const allow = settings.permissions.allow;
   const lastBash = allow.reduce((idx, entry, i) => (entry.startsWith("Bash(") ? i : idx), -1);
-  allow.splice(lastBash + 1, 0, "Bash(sf:*)");
+  allow.splice(lastBash + 1, 0, "Bash(sf * --help)");
 }
 
 if (flags.includes("--stop-guard")) {
