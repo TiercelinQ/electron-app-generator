@@ -4,6 +4,10 @@ All notable changes to this generator are documented in this file.
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 (This is the changelog of the **generator** itself, distinct from the `docs/release/CHANGELOG.md` of each generated app.)
 
+## [3.4.3] - 2026-12-28
+### Changed
+- Delivered `.claude/settings.json` (`settings.delivered.json`): `Bash(npm:*)`, `Bash(npx:*)` and `Bash(node:*)` are replaced by the checks the maintenance skills run: `npm run lint`, `npm run typecheck`, `npm run build` and `npm test`. In a delivered app, `npm install`, `npm run dev`, `npm run dist`, `npm run seed` and every direct `npx` or `node` command now ask for confirmation.
+
 ## [3.4.2] - 2026-12-28
 ### Security
 - Delivered `.claude/settings.json` (`write-delivery-files.mjs`, `electron-p5-development`): `--sf` adds `Bash(sf * --help)` instead of `Bash(sf:*)`, the rule python ships since its 3.4.1. In a delivered app, reading the help of an `sf` command stays allowed and every other `sf` command run through the Bash tool now asks for confirmation.
