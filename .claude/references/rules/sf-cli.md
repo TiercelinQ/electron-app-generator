@@ -64,8 +64,10 @@ export class SfCli {
       const child = spawn(bin, [...args, "--json"], {   // cross-spawn, args array
         env: { ...process.env, NoDefaultCurrentDirectoryInExePath: "1" },   // cmd.exe: no lookup in the current directory
       });
+      child.stdout?.setEncoding("utf8");                 // cross-spawn types streams as nullable
+      child.stderr?.setEncoding("utf8");
       let out = "", err = "";
-      child.stdout?.on("data", (d) => (out += d));       // cross-spawn types streams as nullable
+      child.stdout?.on("data", (d) => (out += d));
       child.stderr?.on("data", (d) => (err += d));
       child.on("error", (e) =>
         resolve(this.fail(e.message.includes("ENOENT") ? NOT_FOUND : e.message)));
@@ -86,6 +88,7 @@ export class SfCli {
 
 - `spawn(bin, [...args, "--json"])` via **`cross-spawn`**: argument array. On Windows cross-spawn runs the `.cmd` shim through `cmd.exe`, so `run()` first refuses any argument that contains `"`, the only character that breaks out of a quoted argument through the global npm shim. User values (alias, SOQL) are **separate array elements**, never spliced into a string; SOQL string literals use single quotes. Together this is the command-injection guard (`@references/rules/security.md`).
 - The runner returns `IpcResult<T>` (`@references/rules/errors.md`) — **not** the vscode `Result<T>`. The controller surfaces the failure as a toast; the renderer only reads `result.ok`.
+- **Decode each stream, never each chunk**: `setEncoding("utf8")` on `stdout` and `stderr` before the first read. `out += d` on raw chunks decodes each one alone, so an accented character cut between two chunks of a long answer comes back as replacement characters (checked with a fake `sf`, 2027-01-02).
 - Parse **defensively**: `sf` field names vary across CLI versions. Read the `status`/`result` envelope, guard missing fields, and verify the actual shape at generation time against the installed `sf`.
 - Map a non-zero `status` / `ENOENT` / unparseable output to an `IpcResult` error — the controller decides the toast.
 
@@ -144,4 +147,4 @@ One entity = `model + controller + view` (`@references/rules/mvc.md`). The Org M
 
 ## Integrity verification
 
-Detailed in `@references/rules/verification.md`. Key points (if sf enabled): all `sf` calls go through `src/main/models/sf-cli.ts` via **`cross-spawn`** with an args array (no `node:child_process` direct, no shell, no renderer spawn); `run()` refuses an argument containing `"` or a line break, and the SOQL helpers replace line breaks with spaces; `sf` resolved from PATH (`findOnPath`, never the current directory) or the `sfPath` preference; ENOENT → clear toast pointing to install / `sfPath`; no token stored/logged; Org Manager channels validate input and the view refreshes after a mutation; `cross-spawn` bundled by electron-vite into the main bundle; README documents the cross-OS `sf` prerequisite + `sfPath` + optional tooling recommendation.
+Detailed in `@references/rules/verification.md`. Key points (if sf enabled): all `sf` calls go through `src/main/models/sf-cli.ts` via **`cross-spawn`** with an args array (no `node:child_process` direct, no shell, no renderer spawn); `run()` refuses an argument containing `"` or a line break, and the SOQL helpers replace line breaks with spaces; output decoded with `setEncoding("utf8")` on each stream; `sf` resolved from PATH (`findOnPath`, never the current directory) or the `sfPath` preference; ENOENT → clear toast pointing to install / `sfPath`; no token stored/logged; Org Manager channels validate input and the view refreshes after a mutation; `cross-spawn` bundled by electron-vite into the main bundle; README documents the cross-OS `sf` prerequisite + `sfPath` + optional tooling recommendation.
