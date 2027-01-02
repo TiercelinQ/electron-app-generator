@@ -51,7 +51,7 @@ Read the actual error before touching code. Classify, then act in this order:
 ### 4b. Salesforce CLI failure (`sf:*` channels, if the integration is on)
 
 - `ENOENT` on spawn → `sf` not installed or not on PATH; point to the install + the `sfPath` preference. On Windows, confirm the runner uses `cross-spawn` (a bare `node:child_process` fails on the `sf.cmd` shim).
-- Non-JSON / unreadable output → CLI version drift or a command run without `--json`; verify the flags against the matching `sf-cli-reference/` section (`sf <cmd> --help`).
+- Non-JSON / unreadable output → CLI version drift or a command run without `--json` (a line break in an argument drops it: the runner must refuse one, and the SOQL helpers replace it with a space); verify the flags against the matching `sf-cli-reference/` section (`sf <cmd> --help`).
 - `status !== 0` in the envelope → read `message`/`name`, return it as an `IpcResult` error; never re-throw across the IPC. See @references/rules/sf-cli.md.
 
 ### 5. Security gap (`@references/rules/security.md`)
