@@ -6,7 +6,7 @@ Conditional — enabled if Phase 1 tests = `Yes`.
 
 If enabled:
 - Test setup mandatory in the architectural contract (Phase 4).
-- In the creation plan (`@references/rules/plan.md` § 5): `vitest.config.ts` and the dev dependencies in T1, then a tests sub-task in each feature task (the tests listed in its solution design entry).
+- In the creation plan (`@references/rules/plan.md` § 5): `vitest.config.ts` and the dev dependencies in T1, then a tests sub-task in T2 and in each feature task (the tests listed in its solution design entry).
 - Dev dependencies added (`vitest`, `@testing-library/react`, `@testing-library/jest-dom`, `jsdom`).
 
 If disabled:
