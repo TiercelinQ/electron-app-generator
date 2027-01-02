@@ -6,7 +6,7 @@ Conditional — enabled if Phase 1 tests = `Yes`.
 
 If enabled:
 - Test setup mandatory in the architectural contract (Phase 4).
-- In the creation plan (`@references/rules/plan.md` § 5): `vitest.config.ts` and the dev dependencies in T1, then a tests sub-task in each feature task (the tests listed in its solution design entry).
+- In the creation plan (`@references/rules/plan.md` § 5): `vitest.config.ts` and the dev dependencies in T1, then a tests sub-task in T2 and in each feature task (the tests listed in its solution design entry).
 - Dev dependencies added (`vitest`, `@testing-library/react`, `@testing-library/jest-dom`, `jsdom`).
 
 If disabled:
@@ -32,6 +32,7 @@ If disabled:
 | `src/shared/`                  | Pure logic          | type guards / validators, DTO helpers                               |
 | `src/renderer/src/utils/`      | 100% lines          | all branches of the pure functions                                  |
 | `src/main/models/`             | Business logic      | public methods, named errors, edge cases (better-sqlite3 mocked)    |
+| `src/main/models/sf-cli.ts`    | Runner + helpers (if Salesforce CLI) | `cross-spawn` mocked, never the real `sf`: an argument with a line break or a `"` is refused and nothing is launched; envelope with a non-zero `status` → error; `sf` absent → clear message; each helper builds the expected arguments and maps the envelope |
 | `src/main/controllers/`        | Wiring + validation | invalid payload rejected; success returns `{ ok: true }`; error → `{ ok: false }` |
 | `src/renderer/src/views/`      | Smoke only          | renders without crash + key roles/labels present                    |
 

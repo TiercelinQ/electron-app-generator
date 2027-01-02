@@ -2,7 +2,7 @@
 name: electron-executor
 description: Executes one parent task of a validated plan of a generated Electron app (docs/plans/NNN-<type>-<slug>.md) to the letter - writes the code of each sub-task, ticks it, runs the quick verification, reports. Called by /electron-p5-development and by /electron-add-feature, /electron-fix-issue, /electron-refactor-code, never directly by the user.
 tools: Read, Write, Edit, Glob, Grep, Bash, PowerShell
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 ---
 
 # electron-executor - plan executor
@@ -74,4 +74,4 @@ Verification: <level and commands run, exit codes; or "not run: <reason>">
 Blocked: <sub-task, cause, question for the user> (only if blocked)
 ```
 
-Keep it short: the caller reads it and decides what to show the user.
+One line per field by default; use more when a cause, an error output or a question does not fit on one. The caller reads the report and decides what to show the user.
