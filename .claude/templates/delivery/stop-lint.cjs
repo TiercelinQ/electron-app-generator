@@ -3,7 +3,9 @@ const { execSync } = require("node:child_process");
 let changed = true;
 try {
   changed = /\.tsx?(\s|$)/m.test(
-    execSync("git status --porcelain", { encoding: "utf8" }),
+    execSync("git status --porcelain --untracked-files=all", {
+      encoding: "utf8",
+    }),
   );
 } catch {
   /* no git: lint */
