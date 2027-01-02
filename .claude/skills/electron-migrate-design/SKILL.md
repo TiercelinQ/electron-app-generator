@@ -1,7 +1,7 @@
 ---
 name: electron-migrate-design
 description: Convert an Electron app generated with design system v1.x to v2.1 — tokens (accent-tinted neutrals, surface ladder, AA-darkened accent, derived semantics), icons (Font Awesome → Lucide), hover model, radius, signature underline, accessibility behaviors — without changing any behavior. Proposed by /electron-load-project when a legacy app is detected; runs only on explicit validation.
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 effort: high
 ---
 
@@ -18,6 +18,11 @@ The app renders under the full v2.1 visual language (tokens, surface ladder, ico
 ## Deliverable
 
 The converted files on disk (tokens/styles, icon usages, dependency swap) + refreshed app `README.md` / `CLAUDE.md` / `docs/specs/04-architect.md` token table + passing verification + a conversion summary.
+
+## Questions and replies
+
+- Ask only the questions and validations that this skill, or a rule it applies, calls for. For any other unclear detail, choose the most sensible option, keep going and say what you chose: here this wins over the "ask if uncertain" lines of `CLAUDE.md` (REASONING). Otherwise, stop to ask only before a step that is risky or hard to undo and that the user has not approved.
+- The short confirmations and the lists asked for in `CLAUDE.md` (COMMUNICATION) are a default, not a limit: use full sentences to explain a choice, a risk, a failure or what a question changes.
 
 ---
 
