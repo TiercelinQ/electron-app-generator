@@ -126,7 +126,7 @@ Phase 4 also writes `docs/specs/05-solution-design.md` (app-wide design + one de
 - Electron security locked: `contextIsolation: true` · `nodeIntegration: false` · `sandbox: true` · strict CSP · every IPC input validated on the main side. Detail: `references/rules/security.md`
 - The renderer never accesses Node/Electron directly - only via the preload `contextBridge` API.
 - If a database is used (Phase 1 DB choice ≠ none): single access point + versioned migrations - see `references/rules/db.md`
-- If the Salesforce CLI integration is enabled (Phase 1): all `sf` calls go through `src/main/models/sf-cli.ts` via **`cross-spawn`** (resolves the Windows `sf.cmd` shim) with an **argument array** - never `node:child_process` directly, never a concatenated shell string, never a spawn from the renderer/preload. See `references/rules/sf-cli.md`
+- If the Salesforce CLI integration is enabled (Phase 1): all `sf` calls go through `src/main/models/sf-cli.ts` via **`cross-spawn`** (resolves the Windows `sf.cmd` shim) with an **argument array** - never `node:child_process` directly, never a concatenated shell string, never a binary taken from the current directory, never a spawn from the renderer/preload. See `references/rules/sf-cli.md`
 - If tests enabled in Phase 1: test suite mandatory (Vitest + Testing Library) - see `references/rules/tests.md`
 - If packaging enabled in Phase 1: commented `electron-builder.yml` + `dist` instructions delivered - see `references/rules/config.md`
 - `src/main/logger.ts` (electron-log) and a global `uncaughtException` handler mandatory in every app - see `references/rules/logging.md` and `references/rules/errors.md`

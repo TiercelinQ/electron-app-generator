@@ -36,7 +36,7 @@ new BrowserWindow({
 
 - Spawn with an **argument array** via **`cross-spawn`**, never `node:child_process.spawn("sf", …)` directly (the Windows `sf.cmd` shim fails with `ENOENT`), never `shell: true` with interpolated input, and the runner refuses any argument that contains `"` (cross-spawn runs a `.cmd` through `cmd.exe` and escapes a global npm `sf.cmd` only once, `@references/rules/sf-cli.md`). This is the command-injection guard.
 - User-provided values (org alias, SOQL, paths) go in as **separate array elements**, never spliced into a command string.
-- The runner lives in the **main process only** (`src/main/models/sf-cli.ts`) — never spawn from the renderer/preload. The binary is resolved from PATH or the `sfPath` preference (cross-OS, no platform branch). See `@references/rules/sf-cli.md`.
+- The runner lives in the **main process only** (`src/main/models/sf-cli.ts`) — never spawn from the renderer/preload. The binary is resolved from PATH or the `sfPath` preference, never from the current directory (absolute path found in PATH, `NoDefaultCurrentDirectoryInExePath=1` for the child). See `@references/rules/sf-cli.md`.
 
 ## 4. Navigation and content
 
