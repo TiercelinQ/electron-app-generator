@@ -4,6 +4,25 @@ All notable changes to this generator are documented in this file.
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 (This is the changelog of the **generator** itself, distinct from the `docs/release/CHANGELOG.md` of each generated app.)
 
+## [3.4.4] - 2027-01-02
+### Added
+- `electron-p5-development`, `electron-add-feature` and `electron-refactor-code` call `check-contract.mjs`, with a manual fallback; until now no skill ran it.
+- `references/rules/plan.md` § 5 and `tests.md`: the tests of the application core (T2) and of the Salesforce CLI option are planned in their own task.
+
+### Changed
+- Skills and agents run on `claude-opus-5-6` and `claude-sonnet-5-6`. Each Sonnet skill gets a "Questions and replies" section (ask only what the skill calls for, choose a sensible option for the rest and say so; short confirmations are a default, not a limit), and `electron-load-project`, `electron-generate-readme` and the two agents may write full sentences where one line is not enough.
+
+### Fixed
+- `sf` runner (`references/rules/sf-cli.md`): a value that contains a line break or a null character is refused, and the SOQL helpers replace line breaks with spaces. `cmd.exe` stopped at the line break and the rest of the command, `--json` included, was lost.
+- `sf` runner: each output stream is decoded as one UTF-8 stream: an accented character cut between two chunks of a long answer is no longer damaged. `sf` is found in a PATH entry written between quotes.
+- Delivered `Stop` hook guard (`stop-lint.cjs`): the check runs when the only change is a new folder, or a file whose path has a space or an accent.
+- `bump-release.mjs` lists (and writes) a file only when its version line really changed, and names the files where no version line was found.
+- `references/rules/plan.md` § 2 points to section 8 (stop conditions) instead of section 6. `GUIDE.md`: the model table matches the skills.
+- `electron-run-tests`: the suite is described as delivered by the tests sub-task of each task, not only of the feature tasks.
+
+### Security
+- `sf` runner: on Windows, `sf` is resolved to an absolute path found in PATH only, and the child process gets `NoDefaultCurrentDirectoryInExePath=1` and a PATH without empty or relative entries. A `sf.cmd` or `node.cmd` planted in the current directory is no longer run.
+
 ## [3.4.3] - 2026-12-28
 ### Changed
 - Delivered `.claude/settings.json` (`settings.delivered.json`): `Bash(npm:*)`, `Bash(npx:*)` and `Bash(node:*)` are replaced by the checks the maintenance skills run: `npm run lint`, `npm run typecheck`, `npm run build` and `npm test`. In a delivered app, `npm install`, `npm run dev`, `npm run dist`, `npm run seed` and every direct `npx` or `node` command now ask for confirmation.
