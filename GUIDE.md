@@ -213,13 +213,13 @@ Prérequis : la mémoire auto doit être activée (`/config → Memory → Enabl
 | Commande                | Modèle | Action                                               |
 | ----------------------- | ------ | ---------------------------------------------------- |
 | `/electron-app`         | Haiku  | Menu démarrage / reprise / maintenance               |
-| `/electron-p1-scoping`       | Opus   | Scoping - 8 questions + couleur                      |
+| `/electron-p1-scoping`       | Sonnet | Scoping - 8 questions + couleur                      |
 | `/electron-p2-featuring`       | Opus   | Fiche besoins                                        |
-| `/electron-p3-surfaces`        | Sonnet | Proposition layout + personnalisation                |
+| `/electron-p3-surfaces`        | Opus   | Proposition layout + personnalisation                |
 | `/electron-p4-architect`       | Opus   | Contrat + solution design verrouillés, plan          |
 | `/electron-p5-development` | Sonnet | Exécution du plan (agent executor) + livraison       |
 | `/electron-add-feature`            | Opus   | Concevoir et planifier une feature, l'executor code  |
-| `/electron-trace-feature`              | Sonnet | Tracer une fonctionnalité à travers les couches      |
+| `/electron-trace-feature`              | Opus   | Tracer une fonctionnalité à travers les couches      |
 | `/electron-fix-issue`                  | Opus   | Corriger un bug - cause racine                       |
 | `/electron-refactor-code`             | Opus   | Restructurer sous validation                         |
 | `/electron-migrate-design`            | Sonnet | Convertir une app v1.x vers le design system v2.1    |
