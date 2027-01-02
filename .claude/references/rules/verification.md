@@ -39,7 +39,7 @@ Rules:
 
 ## B. Static integrity (read the code)
 
-Points 4, 6, 8, 12, 15, 16 and the logging and IPC checks are first passed through the generator's `scripts/static-checks.mjs` when Node is available (`/electron-p5-development`, `/electron-add-feature`, `/electron-fix-issue`). Its findings are read like any other; the tolerated cases stay judged by reading.
+Points 4, 6, 8, 12, 15, 16 and the logging and IPC checks are first passed through the generator's `scripts/static-checks.mjs`, and the file part of point 11 through `scripts/check-contract.mjs`, when Node is available (`/electron-p5-development`, `/electron-add-feature`, `/electron-fix-issue`; for point 11, `/electron-refactor-code` instead of `/electron-fix-issue`). Their findings are read like any other; the tolerated cases stay judged by reading.
 
 ### Every sub-task / every change
 1. TypeScript compiles (`tsc --noEmit` mentally, then confirmed by §A when the env is available).

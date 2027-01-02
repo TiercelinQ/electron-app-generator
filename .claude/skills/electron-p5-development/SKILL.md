@@ -70,7 +70,7 @@ The executor stops only on the conditions of `@references/rules/plan.md` § 8 an
 
 Once the executor reports the last task `done`:
 
-- Run the full verification of `@references/rules/verification.md` §A (blocking when the env is available) and the end-of-plan cross-file checks of §B (items 9 to 17, plus the per-domain checks). Before the §B read-through, run `node "${CLAUDE_SKILL_DIR}/../../scripts/static-checks.mjs" <project-root>`: each `[point] file:line` finding is a discrepancy unless it is a tolerated case of `@references/rules/verification.md` §B, which stays judged by reading; exit 0 clears only the pattern-searched points, not §B. If Node is not available or the script exits 4, do the read-through alone.
+- Run the full verification of `@references/rules/verification.md` §A (blocking when the env is available) and the end-of-plan cross-file checks of §B (items 9 to 17, plus the per-domain checks). Before the §B read-through, run `node "${CLAUDE_SKILL_DIR}/../../scripts/static-checks.mjs" <project-root>` and `node "${CLAUDE_SKILL_DIR}/../../scripts/check-contract.mjs" <project-root>` (file part of point 11): each finding is a discrepancy unless it is a tolerated case of `@references/rules/verification.md` §B, which stays judged by reading; exit 0 clears only the searched points, not §B. At this stage the delivery files do not exist yet: point 15 (changelog) and the `[missing]` lines of these files are left for the second run, after they are written. If Node is not available or a script exits 4, do the read-through alone.
 - A discrepancy is fixed by a new sub-task appended to the plan (`@references/rules/plan.md` § 7) and executed by the executor, then the full verification runs again.
 - Set `Status: done` in the plan.
 
@@ -113,7 +113,7 @@ Once the executor reports the last task `done`:
   **Deny anchoring (deliberate):** no deny pattern may ever match `docs/release/CHANGELOG.md` (written at delivery and by the maintenance/release skills). A build-output deny whose folder name could collide with it (e.g. `release/`) is **anchored to the project root** — `Write(release/**)`, never the unanchored `Write(**/release/**)`. Keep this anchoring when adding deny patterns.
 
 - **`docs/sessions/SESSION_[app_name]_S0.md`** frozen: rewritten one last time from the `/electron-save-session` template with `Completed phase: 5 - Development`, `Next phase: - (delivered - maintenance via /electron-load-project)`, the creation plan listed as `done`, locked decisions, validated deviations and open points filled, and the status line `frozen on <YYYY-MM-DD>`.
-- Confirm `docs/specs/` is present and consistent with the delivered code.
+- Confirm `docs/specs/` is present and consistent with the delivered code, then run `static-checks.mjs` and `check-contract.mjs` again: point 15 (versions) and the delivery files must be clean.
 
 ## Final delivery summary
 
