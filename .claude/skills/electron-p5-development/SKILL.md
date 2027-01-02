@@ -108,7 +108,7 @@ Once the executor reports the last task `done`:
 
 - **`.claude/settings.json`** written at the generated project root so the app stays self-enforced in later maintenance sessions. Run `node "${CLAUDE_SKILL_DIR}/../../scripts/write-delivery-files.mjs" <project-root>`, adding `--sf` if the Salesforce CLI integration is on (it adds `"Bash(sf * --help)"`, so maintenance sessions can verify flags with `sf <cmd> --help`; every other `sf` command asks for confirmation, keep it so). Template: `.claude/templates/delivery/settings.delivered.json`, whose `Stop` hook runs `npm run lint`, the fast static check at the end of each turn. Note in the README that the user can tune or remove the hook. If Node cannot run the script, say so, copy the template by hand (shell copy) and add `"Bash(sf * --help)"` if needed.
 
-  **Doc-only turns (optional, on request)**: `--stop-guard` also writes `scripts/stop-lint.cjs` and points the hook at `node scripts/stop-lint.cjs`. The guard lints only when `git status --porcelain` lists a `.ts`/`.tsx` path, and always lints when git is unavailable.
+  **Doc-only turns (optional, on request)**: `--stop-guard` also writes `scripts/stop-lint.cjs` and points the hook at `node scripts/stop-lint.cjs`. The guard lints only when `git status --porcelain --untracked-files=all` lists a `.ts`/`.tsx` path, and always lints when git is unavailable.
 
   **Deny anchoring (deliberate):** no deny pattern may ever match `docs/release/CHANGELOG.md` (written at delivery and by the maintenance/release skills). A build-output deny whose folder name could collide with it (e.g. `release/`) is **anchored to the project root** — `Write(release/**)`, never the unanchored `Write(**/release/**)`. Keep this anchoring when adding deny patterns.
 
