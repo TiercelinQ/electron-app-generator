@@ -1,7 +1,7 @@
 ---
 name: electron-p2-featuring
 description: Phase 2 of the Electron app generation cycle - application name, feature elicitation, MoSCoW prioritization, v1.0 scope, blocking validation before Phase 3, written to the analysis spec.
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: high
 ---
 
