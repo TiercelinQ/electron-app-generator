@@ -19,7 +19,7 @@
 
 - **Architect** (Opus) writes the plan: `/electron-p4-architect` for `000-create`, `/electron-add-feature`, `/electron-fix-issue` and `/electron-refactor-code` for maintenance plans. The user validates the plan (`AskUserQuestion`) before any execution.
 - **Executor**: the `electron-executor` agent (`.claude/agents/electron-executor.md`, Sonnet) runs **one parent task per call**, in a fresh context. It never talks to the user.
-- **Caller**: the skill that owns the plan (p5 for `000-create`, the maintenance skill otherwise). Before each call it announces `Task N/[total] - [title]` (in the user's language), then calls the executor with the project root, the plan path, the task ID and the generator's `.claude/` folder (`${CLAUDE_SKILL_DIR}/../..`, where the rules live), reads the report, and chains to the next task without pause. On a stop it asks the user, applies the answer (section 6) and calls the executor again.
+- **Caller**: the skill that owns the plan (p5 for `000-create`, the maintenance skill otherwise). Before each call it announces `Task N/[total] - [title]` (in the user's language), then calls the executor with the project root, the plan path, the task ID and the generator's `.claude/` folder (`${CLAUDE_SKILL_DIR}/../..`, where the rules live), reads the report, and chains to the next task without pause. On a stop it asks the user, applies the answer (section 8) and calls the executor again.
 
 ## 3. Plan format
 
